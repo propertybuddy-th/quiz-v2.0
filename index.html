@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Property Buddy — หาหอที่ใช่</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,sans-serif;background:#FAFAFF;min-height:100vh;color:#1a1a2e}
+#pg-intro{background:linear-gradient(135deg,#4C1D95 0%,#7C3AED 55%,#b06010 100%);min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center}
+.logo-box{background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.35);border-radius:18px;padding:.7rem 2rem;margin-bottom:1.2rem;display:inline-block}
+.logo-box span{font-size:1.7rem;font-weight:900;color:#fff;letter-spacing:2px}
+.logo-box em{color:#F5C842;font-style:normal}
+.i-title{font-size:2rem;font-weight:800;color:#fff;line-height:1.35;margin-bottom:.8rem}
+.i-sub{font-size:.95rem;color:rgba(255,255,255,.88);line-height:1.7;max-width:460px;margin:0 auto 1.5rem}
+.i-list{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:1rem 1.4rem;margin-bottom:1.8rem;max-width:420px;width:100%;text-align:left}
+.i-row{display:flex;align-items:center;gap:.6rem;padding:.3rem 0;font-size:.87rem;color:rgba(255,255,255,.92)}
+.btn-start{background:#F5C842;color:#1E1B4B;border:none;padding:1rem 2.8rem;border-radius:50px;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 4px 22px rgba(245,200,66,.45);transition:all .2s;font-family:inherit}
+.btn-start:hover{transform:translateY(-2px)}
+#pg-quiz{max-width:600px;margin:0 auto;padding:1.4rem 1rem 4rem}
+.prog-wrap{margin-bottom:1.4rem}
+.prog-top{display:flex;justify-content:space-between;margin-bottom:.4rem}
+.prog-lbl{font-size:.8rem;color:#7C3AED;font-weight:700}
+.prog-bar{height:7px;background:#EDE9FE;border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#F5C842,#7C3AED);border-radius:4px;transition:width .4s}
+.sect-badge{display:inline-block;background:#EDE9FE;color:#5B21B6;border-radius:8px;padding:.28rem .8rem;font-size:.78rem;font-weight:700;margin-bottom:.7rem}
+.tip-box{background:#FFFBEA;border-left:3px solid #F5C842;padding:.6rem 1rem;font-size:.83rem;color:#78350F;margin-bottom:1rem;border-radius:0 8px 8px 0;line-height:1.55}
+.q-card{background:#fff;border:1.5px solid #EDE9FE;border-radius:14px;padding:1.3rem;margin-bottom:.85rem;box-shadow:0 2px 12px rgba(124,58,237,.07)}
+.q-title{font-size:.97rem;font-weight:700;color:#1E1B4B;margin-bottom:.75rem;line-height:1.5}
+.m-hint{font-size:.75rem;font-weight:600;margin-bottom:.6rem}
+.opts{display:flex;flex-direction:column;gap:.45rem}
+.opt{display:flex;align-items:center;gap:.65rem;padding:.7rem 1rem;border-radius:10px;border:1.5px solid #DDD6FE;background:#fff;cursor:pointer;font-size:.88rem;color:#1E1B4B;transition:all .15s;text-align:left;width:100%;font-family:inherit}
+.opt:hover{border-color:#7C3AED;background:#F5F3FF}
+.opt.sel{border-color:#7C3AED;background:#EDE9FE;color:#5B21B6;font-weight:700}
+.opt-ic{font-size:1.1rem;flex-shrink:0;width:26px;text-align:center}
+.tags{display:flex;flex-wrap:wrap;gap:.45rem}
+.tag{padding:.38rem .85rem;border-radius:8px;border:1.5px solid #DDD6FE;background:#fff;cursor:pointer;font-size:.82rem;color:#1E1B4B;transition:all .12s;user-select:none}
+.tag:hover{border-color:#7C3AED;background:#F5F3FF}
+.tag.sel{border-color:#7C3AED;background:#7C3AED;color:#fff;font-weight:700}
+.nav-row{display:flex;gap:.65rem;margin-top:1.4rem}
+.btn-back{flex:1;padding:.8rem;border-radius:50px;border:2px solid #7C3AED;color:#7C3AED;background:#fff;font-size:.9rem;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
+.btn-back:hover{background:#EDE9FE}
+.btn-back:disabled{opacity:.3;cursor:default}
+.btn-next{flex:2;padding:.8rem;border-radius:50px;border:none;background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;font-size:.95rem;font-weight:800;cursor:pointer;transition:.2s;font-family:inherit}
+.btn-next:hover:not(:disabled){transform:translateY(-2px)}
+.btn-next:disabled{opacity:.35;cursor:default;transform:none}
+#pg-result{max-width:520px;margin:0 auto;padding:1.5rem 1rem 4rem}
+.r-hero{background:linear-gradient(135deg,#4C1D95,#7C3AED);border-radius:20px;padding:1.5rem;text-align:center;color:#fff;margin-bottom:1.2rem}
+.r-ht{font-size:1.25rem;font-weight:800;margin-bottom:.2rem}
+.r-hs{font-size:.83rem;opacity:.82;margin-bottom:.9rem}
+.r-count{font-size:2.6rem;font-weight:900;color:#F5C842;line-height:1}
+.r-cl{font-size:.72rem;opacity:.75}
+#codeCard{background:linear-gradient(135deg,#1E1B4B,#4C1D95);border-radius:18px;padding:1.5rem;text-align:center;color:#fff;margin-bottom:1rem}
+.cc-logo{font-size:.75rem;letter-spacing:1.5px;opacity:.55;margin-bottom:.4rem}
+.cc-title{font-size:1rem;font-weight:700;color:#F5C842;margin-bottom:.85rem}
+.cc-codes{display:flex;flex-direction:column;align-items:center;gap:.35rem;margin-bottom:.85rem}
+.cc-code{background:#F5C842;color:#1E1B4B;font-size:1.4rem;font-weight:900;padding:.38rem 1rem;border-radius:8px;font-family:monospace;letter-spacing:2px}
+.cc-foot{font-size:.7rem;opacity:.55;line-height:1.55}
+.act-card{background:#FFFBEA;border:2px solid #F5C842;border-radius:16px;padding:1.2rem;margin-bottom:1rem}
+.act-t{font-size:.8rem;font-weight:700;color:#78350F;margin-bottom:.7rem}
+.code-pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.85rem}
+.cpill{background:#F5C842;color:#1E1B4B;font-size:1.05rem;font-weight:800;padding:.38rem .9rem;border-radius:7px;font-family:monospace;letter-spacing:1px}
+.act-btns{display:flex;gap:.6rem}
+.btn-copy,.btn-save{flex:1;padding:.8rem;border-radius:50px;font-size:.88rem;font-weight:700;cursor:pointer;border:none;transition:.18s;font-family:inherit}
+.btn-copy{background:#7C3AED;color:#fff}
+.btn-copy:hover{background:#5B21B6}
+.btn-save{background:#F5C842;color:#1E1B4B}
+.btn-save:hover{background:#E5B800}
+.copy-ok{color:#5B21B6;font-size:.8rem;text-align:center;margin-top:.5rem;min-height:1.2em}
+.buddy-card{background:#fff;border:1.5px solid #EDE9FE;border-radius:16px;padding:1.25rem;margin-bottom:1rem}
+.buddy-inner{background:#EDE9FE;border-radius:10px;padding:.85rem;font-size:.85rem;color:#4C1D95;line-height:1.65}
+.note-box{background:#FFF7ED;border:1px solid #FDE68A;border-radius:10px;padding:.75rem 1rem;font-size:.78rem;color:#92400E;margin:.8rem 0;line-height:1.55}
+.btn-retake{width:100%;padding:.85rem;border-radius:50px;background:transparent;color:#7C3AED;border:2px solid #7C3AED;font-size:.9rem;font-weight:700;cursor:pointer;transition:.18s;font-family:inherit}
+.btn-retake:hover{background:#EDE9FE}
+</style>
+</head>
+<body>
+<div id="pg-intro" style="display:flex">
+  <div class="logo-box"><span>PROPERTY <em>BUDDY</em></span></div>
+  <div style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:.4rem 1.2rem;margin-bottom:.9rem;display:inline-block;font-size:.8rem;color:rgba(255,255,255,.9);letter-spacing:.5px">&#x1F4CD; สำหรับนักศึกษา <strong>มหาวิทยาลัยธรรมศาสตร์ ศูนย์รังสิต</strong></div>
+  <div class="i-title">&#x1F3E0; หาหอที่ใช่<br>ด้วยไลฟ์สไตล์ของน้อง</div>
+  <div class="i-sub">พี่จะถามน้องสั้นๆ ตอบตามความจริงเลยนะ ไม่มีถูกไม่มีผิด แล้วพี่จะจับคู่หอใกล้ มธ. รังสิตที่เหมาะกับน้องมากที่สุดให้เอง &#x1F49C;</div>
+  <div class="i-list">
+    <div class="i-row"><span>&#x1F4CD;</span> ระยะทางและการเดินทาง</div>
+    <div class="i-row"><span>&#x1F4B0;</span> งบค่าเช่าและค่าไฟ</div>
+    <div class="i-row"><span>&#x1F3CB;</span> สิ่งอำนวยความสะดวก</div>
+    <div class="i-row"><span>&#x1F512;</span> ระบบความปลอดภัย</div>
+    <div class="i-row"><span>&#x1F319;</span> ไลฟ์สไตล์ในชีวิตประจำวัน</div>
+    <div class="i-row"><span>&#x2B50;</span> สิ่งที่สำคัญที่สุดสำหรับน้อง</div>
+  </div>
+  <button class="btn-start" id="btnStart">เริ่มหาหอที่ใช่เลย &#x2728;</button>
+</div>
+<div id="pg-quiz" style="display:none">
+  <div class="prog-wrap">
+    <div class="prog-top">
+      <span class="prog-lbl" id="stepLbl"></span>
+      <span class="prog-lbl" id="stepPct"></span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+  <div id="qContent"></div>
+  <div class="nav-row">
+    <button class="btn-back" id="btnBack" disabled>&#8592; ย้อนกลับ</button>
+    <button class="btn-next" id="btnNext" disabled>ถัดไป &#8594;</button>
+  </div>
+</div>
+
+<div id="pg-result" style="display:none">
+  <div class="r-hero">
+    <div class="r-ht">&#x1F389; เจอหอที่ใช่แล้ว!</div>
+    <div class="r-hs">หอพักที่ตรงกับไลฟ์สไตล์น้องมากที่สุด</div>
+    <div class="r-count" id="rCount">—</div>
+    <div class="r-cl">รหัสหอพัก (Top 10%)</div>
+  </div>
+  <div id="codeCard">
+    <div class="cc-logo">PROPERTY BUDDY</div>
+    <div class="cc-title">&#x1F3E0; รหัสหอพักที่ตรงกับไลฟ์สไตล์น้อง</div>
+    <div class="cc-codes" id="ccCodes"></div>
+    <div class="cc-foot">ส่งรหัสนี้ให้ทีมงาน Property Buddy<br>เพื่อรับคำปรึกษาและรายละเอียดหอเพิ่มเติม</div>
+  </div>
+  <div class="act-card">
+    <div class="act-t">&#x1F4CB; รหัสของน้อง — กดคัดลอกหรือบันทึกรูปได้เลย</div>
+    <div class="code-pills" id="cPills"></div>
+    <div class="act-btns">
+      <button class="btn-copy" id="btnCopy">&#x1F4CB; คัดลอกรหัส</button>
+      <button class="btn-save" id="btnSave">&#x1F4BE; บันทึกรูป</button>
+    </div>
+    <div class="copy-ok" id="copyOk"></div>
+  </div>
+  <div class="buddy-card">
+    <div style="font-size:.82rem;font-weight:700;color:#5B21B6;margin-bottom:.6rem">&#x1F4AC; ข้อความจากพี่</div>
+    <div class="buddy-inner" id="buddyMsg"></div>
+  </div>
+  <div class="note-box">&#x26A0; <strong>หมายเหตุ:</strong> ข้อมูลมาจาก Questionnaire ที่รุ่นพี่กรอก อาจมีบางส่วนที่ขาดหรืออัปเดตไม่ทัน ทีมงาน Property Buddy จะยืนยันรายละเอียดล่าสุดให้น้องอีกทีนะ &#x1F49C;</div>
+  <div style="display:flex;gap:.6rem;margin-top:.8rem"><button class="btn-retake" id="btnEdit" style="flex:1;background:#EDE9FE;border-color:#7C3AED">&#x270F; แก้ไขคำตอบ</button><button class="btn-retake" id="btnRetake" style="flex:1">&#x1F504; ทำใหม่ (ล้างข้อมูล)</button></div>
+</div>
+<canvas id="cvs" style="display:none"></canvas>
+<script>
+var DB={"001":{"name":"18-22 Residence","n":3,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"10\u201320 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e40\u0e2b\u0e21\u0e32\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (\u0e42\u0e1b\u0e23\u0e14\u0e23\u0e30\u0e1a\u0e38)","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":true,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":true,"notsuit_nocar":true,"notsuit_female_safety":true,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":false,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":4.33,"quiet":4.67,"safe":4.67,"wifi":3.33,"ac":5.0,"mgmt":4.67,"value":4.67,"pest":3.33,"location":4.0,"food":4.0,"privacy":4.67,"female":4.0,"recommend":4.0,"seqw":4.278,"dist_tier":3,"code":"001"},"002":{"name":"accompark","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":4,"elec_tier":1,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e40\u0e2b\u0e21\u0e32\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (\u0e42\u0e1b\u0e23\u0e14\u0e23\u0e30\u0e1a\u0e38)","has_fitness":false,"has_pool":false,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":false,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":false,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":4.0,"quiet":5.0,"safe":4.0,"wifi":3.0,"ac":5.0,"mgmt":3.0,"value":4.0,"pest":2.0,"location":5.0,"food":5.0,"privacy":5.0,"female":5.0,"recommend":4.0,"seqw":4.167,"dist_tier":2,"code":"002"},"003":{"name":"City Park","n":4,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"\u0e19\u0e49\u0e2d\u0e22\u0e01\u0e27\u0e48\u0e32 5 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":4,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e40\u0e2b\u0e21\u0e32\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (\u0e42\u0e1b\u0e23\u0e14\u0e23\u0e30\u0e1a\u0e38)","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":false,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":false,"suit_upcountry":true,"suit_intl":false,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":3.75,"quiet":3.25,"safe":4.75,"wifi":4.25,"ac":3.0,"mgmt":4.5,"value":3.5,"pest":2.5,"location":5.0,"food":4.5,"privacy":3.75,"female":4.75,"recommend":4.0,"seqw":3.958,"dist_tier":1,"code":"003"},"004":{"name":"D condo","n":2,"type":"\u0e04\u0e2d\u0e19\u0e42\u0e14\u0e21\u0e34\u0e40\u0e19\u0e35\u0e22\u0e21","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":4,"elec_tier":2,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":false,"suit_roommate":true,"suit_quiet":false,"suit_latenight":false,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":true,"notsuit_nocar":true,"notsuit_female_safety":false,"notsuit_cook":false,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":4.5,"quiet":4.0,"safe":5.0,"wifi":3.5,"ac":3.5,"mgmt":4.5,"value":4.0,"pest":3.5,"location":3.5,"food":3.0,"privacy":4.0,"female":4.5,"recommend":4.5,"seqw":3.958,"dist_tier":2,"code":"004"},"005":{"name":"D condo Hideaway","n":1,"type":"\u0e04\u0e2d\u0e19\u0e42\u0e14\u0e21\u0e34\u0e40\u0e19\u0e35\u0e22\u0e21","distance":"10\u201320 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"1 Bedroom (\u0e41\u0e22\u0e01\u0e2b\u0e49\u0e2d\u0e07\u0e19\u0e2d\u0e19)","price_tier":4,"elec_tier":1,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":true,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":false,"suit_quiet":true,"suit_latenight":false,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":false,"suit_comfort":false,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":true,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":5.0,"quiet":5.0,"safe":5.0,"wifi":4.0,"ac":4.0,"mgmt":4.0,"value":5.0,"pest":4.0,"location":3.0,"food":5.0,"privacy":5.0,"female":5.0,"recommend":4.0,"seqw":4.5,"dist_tier":3,"code":"005"},"006":{"name":"Dcondo","n":3,"type":"\u0e04\u0e2d\u0e19\u0e42\u0e14\u0e21\u0e34\u0e40\u0e19\u0e35\u0e22\u0e21","distance":"10\u201320 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"1 Bedroom (\u0e41\u0e22\u0e01\u0e2b\u0e49\u0e2d\u0e07\u0e19\u0e2d\u0e19)","price_tier":4,"elec_tier":1,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":true,"notsuit_cook":false,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":4.667,"quiet":3.667,"safe":4.667,"wifi":3.333,"ac":4.333,"mgmt":4.667,"value":4.667,"pest":4.0,"location":4.0,"food":3.333,"privacy":4.333,"female":5.0,"recommend":4.333,"seqw":4.222,"dist_tier":3,"code":"006"},"007":{"name":"Dcondo Shine Rangsit","n":1,"type":"\u0e04\u0e2d\u0e19\u0e42\u0e14\u0e21\u0e34\u0e40\u0e19\u0e35\u0e22\u0e21","distance":"\u0e15\u0e49\u0e2d\u0e07\u0e02\u0e35\u0e48\u0e23\u0e16/\u0e19\u0e31\u0e48\u0e07\u0e23\u0e16","room_type":"1 Bedroom (\u0e41\u0e22\u0e01\u0e2b\u0e49\u0e2d\u0e07\u0e19\u0e2d\u0e19)","price_tier":4,"elec_tier":1,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e44\u0e21\u0e48\u0e17\u0e23\u0e32\u0e1a","has_fitness":true,"has_pool":false,"has_cowork":false,"has_parking":true,"has_shop":false,"has_laundry":false,"has_win":false,"has_grab":false,"has_shuttle":false,"need_car":true,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":false,"suit_roommate":false,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":false,"suit_upcountry":true,"suit_intl":false,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":false,"notsuit_pet":true,"notsuit_lowbudget":false,"ghost_ok":false,"couple_ok":false,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":4.0,"quiet":5.0,"safe":5.0,"wifi":4.0,"ac":4.0,"mgmt":4.0,"value":5.0,"pest":3.0,"location":4.0,"food":4.0,"privacy":4.0,"female":5.0,"recommend":5.0,"seqw":4.25,"dist_tier":4,"code":"007"},"008":{"name":"Dconphase2","n":1,"type":"\u0e04\u0e2d\u0e19\u0e42\u0e14\u0e21\u0e34\u0e40\u0e19\u0e35\u0e22\u0e21","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":4,"elec_tier":1,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":false,"has_laundry":true,"has_win":true,"has_grab":false,"has_shuttle":false,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":false,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":false,"suit_pet":false,"suit_car":false,"suit_upcountry":false,"suit_intl":false,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":false,"notsuit_pet":false,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":5.0,"quiet":5.0,"safe":5.0,"wifi":5.0,"ac":5.0,"mgmt":5.0,"value":5.0,"pest":3.0,"location":4.0,"food":4.0,"privacy":5.0,"female":5.0,"recommend":5.0,"seqw":4.667,"dist_tier":2,"code":"008"},"009":{"name":"Fenix","n":4,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":false,"has_pool":false,"has_cowork":false,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":false,"need_car":true,"has_keycard":true,"has_fingerprint":true,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":true,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":true,"notsuit_nocar":true,"notsuit_female_safety":true,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e19\u0e49\u0e2d\u0e22 \u2013 \u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e08\u0e33\u0e01\u0e31\u0e14 \u0e15\u0e49\u0e2d\u0e07\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e02\u0e2d\u0e07\u0e21\u0e32\u0e01","clean":4.248,"quiet":2.998,"safe":3.248,"wifi":2.0,"ac":2.998,"mgmt":3.25,"value":3.25,"pest":4.498,"location":3.5,"food":4.002,"privacy":3.248,"female":2.752,"recommend":3.25,"seqw":3.333,"dist_tier":2,"code":"009"},"010":{"name":"Haus private residence","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"1 Bedroom (\u0e41\u0e22\u0e01\u0e2b\u0e49\u0e2d\u0e07\u0e19\u0e2d\u0e19)","price_tier":4,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e40\u0e2b\u0e21\u0e32\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (\u0e42\u0e1b\u0e23\u0e14\u0e23\u0e30\u0e1a\u0e38)","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":false,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":false,"suit_roommate":false,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":false,"notsuit_pet":false,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":5.0,"quiet":5.0,"safe":5.0,"wifi":4.0,"ac":5.0,"mgmt":5.0,"value":5.0,"pest":5.0,"location":5.0,"food":5.0,"privacy":4.0,"female":5.0,"recommend":5.0,"seqw":4.833,"dist_tier":2,"code":"010"},"011":{"name":"Hiso place","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":false,"has_cowork":false,"has_parking":true,"has_shop":false,"has_laundry":true,"has_win":true,"has_grab":false,"has_shuttle":false,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":false,"suit_budget":true,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":true,"notsuit_cook":false,"notsuit_pet":true,"notsuit_lowbudget":false,"ghost_ok":true,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":3.0,"quiet":3.0,"safe":3.0,"wifi":3.0,"ac":3.0,"mgmt":5.0,"value":4.0,"pest":2.0,"location":4.0,"food":4.0,"privacy":4.0,"female":4.0,"recommend":3.0,"seqw":3.5,"dist_tier":2,"code":"011"},"012":{"name":"Interpark","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"2 Bedroom","price_tier":3,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e44\u0e21\u0e48\u0e17\u0e23\u0e32\u0e1a","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":false,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":false,"has_shuttle":false,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":false,"suit_couple":false,"suit_roommate":false,"suit_quiet":false,"suit_latenight":true,"suit_pet":false,"suit_car":false,"suit_upcountry":false,"suit_intl":false,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":false,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":4.0,"quiet":3.0,"safe":4.0,"wifi":4.0,"ac":4.0,"mgmt":2.0,"value":4.0,"pest":3.0,"location":5.0,"food":5.0,"privacy":5.0,"female":3.0,"recommend":5.0,"seqw":3.833,"dist_tier":2,"code":"012"},"013":{"name":"J-Park Thammasat Rangsit","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e40\u0e2b\u0e21\u0e32\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (\u0e42\u0e1b\u0e23\u0e14\u0e23\u0e30\u0e1a\u0e38)","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":false,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":false,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":false,"notsuit_nocar":true,"notsuit_female_safety":false,"notsuit_cook":false,"notsuit_pet":false,"notsuit_lowbudget":true,"ghost_ok":false,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":4.0,"quiet":4.0,"safe":4.0,"wifi":4.0,"ac":5.0,"mgmt":4.0,"value":3.0,"pest":2.0,"location":3.0,"food":4.0,"privacy":5.0,"female":5.0,"recommend":4.0,"seqw":3.917,"dist_tier":2,"code":"013"},"014":{"name":"Kave Ava","n":3,"type":"\u0e04\u0e2d\u0e19\u0e42\u0e14\u0e21\u0e34\u0e40\u0e19\u0e35\u0e22\u0e21","distance":"10\u201320 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"1 Bedroom (\u0e41\u0e22\u0e01\u0e2b\u0e49\u0e2d\u0e07\u0e19\u0e2d\u0e19)","price_tier":5,"elec_tier":2,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":true,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":false,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":true,"notsuit_nocar":true,"notsuit_female_safety":false,"notsuit_cook":false,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":5.0,"quiet":3.33,"safe":5.0,"wifi":4.33,"ac":4.33,"mgmt":4.33,"value":4.67,"pest":2.33,"location":3.33,"food":3.67,"privacy":5.0,"female":5.0,"recommend":4.33,"seqw":4.193,"dist_tier":3,"code":"014"},"015":{"name":"Kave TU","n":2,"type":"\u0e04\u0e2d\u0e19\u0e42\u0e14\u0e21\u0e34\u0e40\u0e19\u0e35\u0e22\u0e21","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":4,"elec_tier":1,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":false,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":true,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":false,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":true,"notsuit_cook":false,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":false,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":5.0,"quiet":3.5,"safe":4.0,"wifi":3.5,"ac":3.5,"mgmt":4.0,"value":4.5,"pest":4.0,"location":4.0,"food":3.5,"privacy":3.5,"female":3.5,"recommend":4.5,"seqw":3.875,"dist_tier":2,"code":"015"},"016":{"name":"keystone","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"10\u201320 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"1 Bedroom (\u0e41\u0e22\u0e01\u0e2b\u0e49\u0e2d\u0e07\u0e19\u0e2d\u0e19)","price_tier":4,"elec_tier":3,"contract":"6 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e40\u0e2b\u0e21\u0e32\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (\u0e42\u0e1b\u0e23\u0e14\u0e23\u0e30\u0e1a\u0e38)","has_fitness":true,"has_pool":false,"has_cowork":true,"has_parking":true,"has_shop":false,"has_laundry":true,"has_win":false,"has_grab":true,"has_shuttle":false,"need_car":true,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":false,"suit_pet":true,"suit_car":true,"suit_upcountry":false,"suit_intl":true,"suit_budget":false,"suit_comfort":false,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":false,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":false,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":4.0,"quiet":5.0,"safe":5.0,"wifi":4.0,"ac":3.0,"mgmt":5.0,"value":4.0,"pest":2.0,"location":2.0,"food":1.0,"privacy":5.0,"female":5.0,"recommend":3.0,"seqw":3.75,"dist_tier":3,"code":"016"},"017":{"name":"Modiz Launch","n":4,"type":"\u0e04\u0e2d\u0e19\u0e42\u0e14\u0e21\u0e34\u0e40\u0e19\u0e35\u0e22\u0e21","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":5,"elec_tier":1,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":true,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":false,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":4.0,"quiet":3.25,"safe":4.5,"wifi":3.75,"ac":4.75,"mgmt":4.5,"value":3.5,"pest":3.5,"location":4.25,"food":3.75,"privacy":3.5,"female":4.5,"recommend":3.75,"seqw":3.979,"dist_tier":2,"code":"017"},"018":{"name":"Place of eight","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":false,"has_pool":false,"has_cowork":true,"has_parking":false,"has_shop":false,"has_laundry":true,"has_win":true,"has_grab":false,"has_shuttle":false,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":false,"suit_quiet":true,"suit_latenight":false,"suit_pet":false,"suit_car":false,"suit_upcountry":false,"suit_intl":false,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":true,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":5.0,"quiet":4.0,"safe":5.0,"wifi":5.0,"ac":3.0,"mgmt":5.0,"value":4.0,"pest":2.0,"location":4.0,"food":5.0,"privacy":5.0,"female":4.0,"recommend":4.0,"seqw":4.25,"dist_tier":2,"code":"018"},"019":{"name":"Sky View","n":4,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"\u0e19\u0e49\u0e2d\u0e22\u0e01\u0e27\u0e48\u0e32 5 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e40\u0e2b\u0e21\u0e32\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (\u0e42\u0e1b\u0e23\u0e14\u0e23\u0e30\u0e1a\u0e38)","has_fitness":true,"has_pool":true,"has_cowork":false,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":false,"need_car":true,"has_keycard":true,"has_fingerprint":true,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":true,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":false,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":4.5,"quiet":4.5,"safe":5.0,"wifi":2.75,"ac":4.5,"mgmt":4.0,"value":4.5,"pest":4.75,"location":5.0,"food":4.5,"privacy":4.5,"female":5.0,"recommend":4.75,"seqw":4.458,"dist_tier":2,"code":"019"},"020":{"name":"Sunta Apartment","n":5,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":2,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e40\u0e2b\u0e21\u0e32\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (\u0e42\u0e1b\u0e23\u0e14\u0e23\u0e30\u0e1a\u0e38)","has_fitness":true,"has_pool":false,"has_cowork":false,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":true,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":4.2,"quiet":4.2,"safe":4.4,"wifi":3.6,"ac":4.6,"mgmt":4.6,"value":4.2,"pest":3.6,"location":4.6,"food":4.6,"privacy":4.6,"female":4.8,"recommend":3.8,"seqw":4.333,"dist_tier":2,"code":"020"},"021":{"name":"Terra residence","n":1,"type":"\u0e04\u0e2d\u0e19\u0e42\u0e14\u0e21\u0e34\u0e40\u0e19\u0e35\u0e22\u0e21","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"1 Bedroom (\u0e41\u0e22\u0e01\u0e2b\u0e49\u0e2d\u0e07\u0e19\u0e2d\u0e19)","price_tier":5,"elec_tier":1,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":false,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":false,"suit_comfort":false,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":false,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":5.0,"quiet":5.0,"safe":5.0,"wifi":4.0,"ac":5.0,"mgmt":4.0,"value":4.0,"pest":5.0,"location":3.0,"food":4.0,"privacy":5.0,"female":4.0,"recommend":4.0,"seqw":4.417,"dist_tier":2,"code":"021"},"022":{"name":"The campus","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e40\u0e2b\u0e21\u0e32\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (\u0e42\u0e1b\u0e23\u0e14\u0e23\u0e30\u0e1a\u0e38)","has_fitness":true,"has_pool":false,"has_cowork":true,"has_parking":false,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":false,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":false,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":false,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":5.0,"quiet":4.0,"safe":5.0,"wifi":5.0,"ac":3.0,"mgmt":5.0,"value":4.0,"pest":5.0,"location":3.0,"food":5.0,"privacy":5.0,"female":5.0,"recommend":4.0,"seqw":4.5,"dist_tier":2,"code":"022"},"023":{"name":"The chic","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e40\u0e2b\u0e21\u0e32\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (\u0e42\u0e1b\u0e23\u0e14\u0e23\u0e30\u0e1a\u0e38)","has_fitness":true,"has_pool":false,"has_cowork":false,"has_parking":false,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":true,"has_keycard":true,"has_fingerprint":false,"has_cctv":false,"has_guard":false,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":false,"suit_pet":false,"suit_car":true,"suit_upcountry":false,"suit_intl":false,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":true,"notsuit_cook":false,"notsuit_pet":false,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":4.0,"quiet":4.0,"safe":3.0,"wifi":5.0,"ac":5.0,"mgmt":4.0,"value":4.0,"pest":4.0,"location":4.0,"food":3.0,"privacy":5.0,"female":3.0,"recommend":4.0,"seqw":4.0,"dist_tier":2,"code":"023"},"024":{"name":"The kith khlongluang","n":1,"type":"\u0e04\u0e2d\u0e19\u0e42\u0e14\u0e21\u0e34\u0e40\u0e19\u0e35\u0e22\u0e21","distance":"\u0e15\u0e49\u0e2d\u0e07\u0e02\u0e35\u0e48\u0e23\u0e16/\u0e19\u0e31\u0e48\u0e07\u0e23\u0e16","room_type":"1 Bedroom (\u0e41\u0e22\u0e01\u0e2b\u0e49\u0e2d\u0e07\u0e19\u0e2d\u0e19)","price_tier":2,"elec_tier":1,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":false,"has_pool":false,"has_cowork":false,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":false,"has_grab":true,"has_shuttle":false,"need_car":true,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":false,"suit_couple":true,"suit_roommate":false,"suit_quiet":false,"suit_latenight":false,"suit_pet":false,"suit_car":true,"suit_upcountry":false,"suit_intl":false,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":true,"notsuit_female_safety":true,"notsuit_cook":false,"notsuit_pet":false,"notsuit_lowbudget":false,"ghost_ok":false,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":5.0,"quiet":3.0,"safe":4.0,"wifi":5.0,"ac":2.0,"mgmt":3.0,"value":4.0,"pest":2.0,"location":3.0,"food":5.0,"privacy":3.0,"female":3.0,"recommend":3.0,"seqw":3.5,"dist_tier":4,"code":"024"},"025":{"name":"The Wisdom","n":3,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":4,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":false,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":true,"suit_car":true,"suit_upcountry":false,"suit_intl":false,"suit_budget":true,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":true,"notsuit_nocar":true,"notsuit_female_safety":false,"notsuit_cook":false,"notsuit_pet":false,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":5.0,"quiet":4.667,"safe":5.0,"wifi":4.333,"ac":5.0,"mgmt":4.333,"value":3.667,"pest":5.0,"location":4.667,"food":4.0,"privacy":4.667,"female":5.0,"recommend":4.667,"seqw":4.611,"dist_tier":2,"code":"025"},"026":{"name":"TU Dome","n":5,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":2,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":false,"has_pool":false,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":false,"need_car":false,"has_keycard":false,"has_fingerprint":true,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":true,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":true,"notsuit_nocar":true,"notsuit_female_safety":true,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":false,"ghost_ok":true,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":3.6,"quiet":3.0,"safe":4.6,"wifi":3.2,"ac":3.6,"mgmt":3.8,"value":3.8,"pest":3.8,"location":4.4,"food":4.4,"privacy":3.4,"female":4.4,"recommend":3.2,"seqw":3.833,"dist_tier":2,"code":"026"},"027":{"name":"TU Dome Plaza","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"10\u201320 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":2,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":false,"has_pool":false,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":false,"has_shuttle":false,"need_car":false,"has_keycard":false,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":false,"suit_roommate":false,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":false,"suit_upcountry":true,"suit_intl":true,"suit_budget":true,"suit_comfort":false,"notsuit_allergy":false,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":false,"ghost_ok":true,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":4.0,"quiet":4.0,"safe":4.0,"wifi":3.0,"ac":5.0,"mgmt":5.0,"value":5.0,"pest":3.0,"location":4.0,"food":5.0,"privacy":4.0,"female":4.0,"recommend":4.0,"seqw":4.167,"dist_tier":3,"code":"027"},"028":{"name":"Twin town","n":2,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":false,"has_cowork":false,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":false,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":false,"suit_latenight":true,"suit_pet":false,"suit_car":false,"suit_upcountry":true,"suit_intl":false,"suit_budget":true,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":false,"ghost_ok":true,"couple_ok":false,"storage":"\u0e19\u0e49\u0e2d\u0e22 \u2013 \u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e08\u0e33\u0e01\u0e31\u0e14 \u0e15\u0e49\u0e2d\u0e07\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e02\u0e2d\u0e07\u0e21\u0e32\u0e01","clean":4.5,"quiet":4.0,"safe":5.0,"wifi":4.5,"ac":5.0,"mgmt":5.0,"value":4.5,"pest":3.0,"location":5.0,"food":5.0,"privacy":3.0,"female":4.5,"recommend":4.0,"seqw":4.417,"dist_tier":2,"code":"028"},"029":{"name":"U-PLUS","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"\u0e19\u0e49\u0e2d\u0e22\u0e01\u0e27\u0e48\u0e32 5 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":4,"elec_tier":4,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e40\u0e2b\u0e21\u0e32\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (\u0e42\u0e1b\u0e23\u0e14\u0e23\u0e30\u0e1a\u0e38)","has_fitness":true,"has_pool":false,"has_cowork":false,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":false,"has_shuttle":false,"need_car":false,"has_keycard":false,"has_fingerprint":true,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":false,"suit_roommate":false,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":false,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":5.0,"quiet":4.0,"safe":5.0,"wifi":4.0,"ac":5.0,"mgmt":5.0,"value":5.0,"pest":4.0,"location":5.0,"food":5.0,"privacy":5.0,"female":5.0,"recommend":5.0,"seqw":4.75,"dist_tier":1,"code":"029"},"030":{"name":"U-square Dormitory","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":2,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":false,"has_pool":false,"has_cowork":false,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":true,"has_keycard":false,"has_fingerprint":true,"has_cctv":true,"has_guard":true,"suit_male":false,"suit_female":false,"suit_couple":false,"suit_roommate":false,"suit_quiet":false,"suit_latenight":true,"suit_pet":false,"suit_car":false,"suit_upcountry":false,"suit_intl":false,"suit_budget":false,"suit_comfort":false,"notsuit_allergy":false,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":false,"notsuit_lowbudget":true,"ghost_ok":false,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":5.0,"quiet":5.0,"safe":5.0,"wifi":5.0,"ac":4.0,"mgmt":5.0,"value":5.0,"pest":5.0,"location":4.0,"food":4.0,"privacy":5.0,"female":4.0,"recommend":5.0,"seqw":4.667,"dist_tier":2,"code":"030"},"031":{"name":"VKP Mansion","n":2,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":4,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":false,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":false,"has_guard":false,"suit_male":false,"suit_female":false,"suit_couple":false,"suit_roommate":false,"suit_quiet":false,"suit_latenight":true,"suit_pet":false,"suit_car":false,"suit_upcountry":false,"suit_intl":false,"suit_budget":true,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":true,"notsuit_cook":true,"notsuit_pet":false,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":false,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":4.5,"quiet":3.5,"safe":3.5,"wifi":4.5,"ac":5.0,"mgmt":5.0,"value":5.0,"pest":2.5,"location":4.0,"food":5.0,"privacy":4.5,"female":4.5,"recommend":4.5,"seqw":4.292,"dist_tier":2,"code":"031"},"032":{"name":"Zoom place","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"2 Bedroom","price_tier":2,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":false,"has_pool":false,"has_cowork":false,"has_parking":false,"has_shop":false,"has_laundry":true,"has_win":false,"has_grab":false,"has_shuttle":true,"need_car":false,"has_keycard":false,"has_fingerprint":true,"has_cctv":false,"has_guard":false,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":false,"suit_latenight":false,"suit_pet":false,"suit_car":false,"suit_upcountry":false,"suit_intl":false,"suit_budget":true,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":true,"notsuit_cook":false,"notsuit_pet":false,"notsuit_lowbudget":false,"ghost_ok":true,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":5.0,"quiet":4.0,"safe":2.0,"wifi":1.0,"ac":1.0,"mgmt":5.0,"value":4.0,"pest":1.0,"location":5.0,"food":2.0,"privacy":5.0,"female":2.0,"recommend":4.0,"seqw":3.083,"dist_tier":2,"code":"032"},"033":{"name":"\u0e01\u0e2d\u0e25\u0e4c\u0e1f\u0e27\u0e34\u0e27","n":4,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"\u0e15\u0e49\u0e2d\u0e07\u0e02\u0e35\u0e48\u0e23\u0e16/\u0e19\u0e31\u0e48\u0e07\u0e23\u0e16","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":2,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e40\u0e2b\u0e21\u0e32\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (\u0e42\u0e1b\u0e23\u0e14\u0e23\u0e30\u0e1a\u0e38)","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":true,"has_keycard":true,"has_fingerprint":true,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":true,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":true,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":true,"notsuit_cook":false,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":false,"couple_ok":false,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":2.75,"quiet":4.0,"safe":3.5,"wifi":3.5,"ac":4.0,"mgmt":3.75,"value":3.75,"pest":3.5,"location":2.5,"food":5.0,"privacy":4.0,"female":3.0,"recommend":3.25,"seqw":3.604,"dist_tier":4,"code":"033"},"034":{"name":"\u0e17\u0e23\u0e07\u0e1e\u0e34\u0e40\u0e0a\u0e29\u0e10\u0e4c","n":4,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"\u0e19\u0e49\u0e2d\u0e22\u0e01\u0e27\u0e48\u0e32 5 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":1,"elec_tier":1,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":false,"has_cowork":false,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":false,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":false,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":false,"suit_upcountry":true,"suit_intl":false,"suit_budget":true,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":false,"ghost_ok":true,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":4.498,"quiet":4.0,"safe":4.752,"wifi":3.752,"ac":4.752,"mgmt":5.0,"value":4.25,"pest":3.75,"location":4.752,"food":4.248,"privacy":3.252,"female":5.0,"recommend":4.0,"seqw":4.334,"dist_tier":1,"code":"034"},"035":{"name":"\u0e22\u0e39\u0e1a\u0e49\u0e32\u0e19\u0e2a\u0e38\u0e02\u0e2a\u0e1a\u0e32\u0e22","n":3,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":4,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":true,"has_cowork":true,"has_parking":true,"has_shop":false,"has_laundry":true,"has_win":true,"has_grab":false,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":false,"suit_quiet":true,"suit_latenight":false,"suit_pet":false,"suit_car":true,"suit_upcountry":false,"suit_intl":false,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":true,"notsuit_cook":false,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":5.0,"quiet":4.0,"safe":5.0,"wifi":4.67,"ac":4.33,"mgmt":4.33,"value":4.0,"pest":3.33,"location":4.0,"food":4.0,"privacy":4.67,"female":4.33,"recommend":4.33,"seqw":4.305,"dist_tier":2,"code":"035"},"036":{"name":"\u0e25\u0e2d\u0e1f \u0e25\u0e2d\u0e1f","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"10\u201320 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":3,"contract":"3 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":false,"has_cowork":false,"has_parking":false,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":true,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":false,"suit_roommate":false,"suit_quiet":true,"suit_latenight":false,"suit_pet":false,"suit_car":true,"suit_upcountry":false,"suit_intl":true,"suit_budget":false,"suit_comfort":false,"notsuit_allergy":true,"notsuit_quiet":false,"notsuit_nocar":false,"notsuit_female_safety":true,"notsuit_cook":true,"notsuit_pet":false,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":false,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":5.0,"quiet":5.0,"safe":5.0,"wifi":3.0,"ac":5.0,"mgmt":5.0,"value":5.0,"pest":2.0,"location":3.0,"food":3.0,"privacy":5.0,"female":4.0,"recommend":4.0,"seqw":4.167,"dist_tier":3,"code":"036"},"037":{"name":"\u0e27\u0e19\u0e32\u0e23\u0e34\u0e19\u0e17\u0e23\u0e4c","n":2,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"\u0e19\u0e49\u0e2d\u0e22\u0e01\u0e27\u0e48\u0e32 5 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":4,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":false,"has_cowork":true,"has_parking":true,"has_shop":false,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":true,"need_car":false,"has_keycard":true,"has_fingerprint":true,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":true,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":5.0,"quiet":4.0,"safe":5.0,"wifi":4.0,"ac":4.5,"mgmt":4.5,"value":4.0,"pest":4.5,"location":4.5,"food":5.0,"privacy":4.5,"female":5.0,"recommend":4.5,"seqw":4.542,"dist_tier":2,"code":"037"},"038":{"name":"\u0e2b\u0e19\u0e49\u0e32\u0e21\u0e18\u0e41\u0e21\u0e19\u0e0a\u0e31\u0e48\u0e19","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"\u0e19\u0e49\u0e2d\u0e22\u0e01\u0e27\u0e48\u0e32 5 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e40\u0e2b\u0e21\u0e32\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (\u0e42\u0e1b\u0e23\u0e14\u0e23\u0e30\u0e1a\u0e38)","has_fitness":false,"has_pool":false,"has_cowork":false,"has_parking":false,"has_shop":true,"has_laundry":true,"has_win":false,"has_grab":true,"has_shuttle":false,"need_car":false,"has_keycard":true,"has_fingerprint":true,"has_cctv":false,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":false,"suit_latenight":true,"suit_pet":false,"suit_car":false,"suit_upcountry":true,"suit_intl":false,"suit_budget":true,"suit_comfort":true,"notsuit_allergy":true,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":false,"ghost_ok":true,"couple_ok":true,"storage":"\u0e19\u0e49\u0e2d\u0e22 \u2013 \u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e08\u0e33\u0e01\u0e31\u0e14 \u0e15\u0e49\u0e2d\u0e07\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e02\u0e2d\u0e07\u0e21\u0e32\u0e01","clean":4.0,"quiet":2.0,"safe":4.0,"wifi":1.0,"ac":5.0,"mgmt":5.0,"value":1.0,"pest":3.0,"location":5.0,"food":4.0,"privacy":4.0,"female":3.0,"recommend":4.0,"seqw":3.417,"dist_tier":1,"code":"038"},"039":{"name":"\u0e2b\u0e2d\u0e1a\u0e31\u0e19\u0e22\u0e31\u0e19\u0e17\u0e23\u0e35","n":1,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"\u0e19\u0e49\u0e2d\u0e22\u0e01\u0e27\u0e48\u0e32 5 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":false,"has_pool":false,"has_cowork":false,"has_parking":false,"has_shop":false,"has_laundry":true,"has_win":true,"has_grab":false,"has_shuttle":false,"need_car":false,"has_keycard":false,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":false,"suit_roommate":false,"suit_quiet":false,"suit_latenight":false,"suit_pet":false,"suit_car":false,"suit_upcountry":false,"suit_intl":false,"suit_budget":true,"suit_comfort":false,"notsuit_allergy":false,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":true,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":false,"ghost_ok":false,"couple_ok":true,"storage":"\u0e1e\u0e2d\u0e44\u0e14\u0e49 \u2013 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e2d\u0e22\u0e39\u0e48\u0e2a\u0e1a\u0e32\u0e22","clean":5.0,"quiet":2.0,"safe":4.0,"wifi":4.0,"ac":5.0,"mgmt":5.0,"value":5.0,"pest":4.0,"location":5.0,"food":5.0,"privacy":3.0,"female":3.0,"recommend":4.0,"seqw":4.167,"dist_tier":1,"code":"039"},"040":{"name":"\u0e40\u0e14\u0e2d\u0e30\u0e0a\u0e32\u0e0d","n":2,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"\u0e19\u0e49\u0e2d\u0e22\u0e01\u0e27\u0e48\u0e32 5 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":2,"elec_tier":3,"contract":"12 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":false,"has_pool":false,"has_cowork":false,"has_parking":true,"has_shop":false,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":false,"need_car":false,"has_keycard":true,"has_fingerprint":false,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":true,"suit_intl":false,"suit_budget":true,"suit_comfort":false,"notsuit_allergy":false,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":true,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":false,"ghost_ok":true,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":4.5,"quiet":4.5,"safe":3.5,"wifi":3.5,"ac":2.5,"mgmt":4.5,"value":3.5,"pest":3.0,"location":5.0,"food":3.5,"privacy":4.0,"female":3.5,"recommend":3.5,"seqw":3.792,"dist_tier":2,"code":"040"},"041":{"name":"\u0e42\u0e14\u0e21\u0e40\u0e1e\u0e25\u0e2a","n":2,"type":"\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22\u0e18\u0e23\u0e23\u0e21\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c","distance":"10\u201320 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19)","room_type":"Studio (\u0e2b\u0e49\u0e2d\u0e07\u0e40\u0e14\u0e35\u0e48\u0e22\u0e27 \u0e23\u0e27\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07)","price_tier":3,"elec_tier":3,"contract":"10 \u0e40\u0e14\u0e37\u0e2d\u0e19","water":"\u0e04\u0e34\u0e14\u0e15\u0e32\u0e21\u0e21\u0e34\u0e40\u0e15\u0e2d\u0e23\u0e4c","has_fitness":true,"has_pool":false,"has_cowork":true,"has_parking":true,"has_shop":true,"has_laundry":true,"has_win":true,"has_grab":true,"has_shuttle":false,"need_car":false,"has_keycard":false,"has_fingerprint":true,"has_cctv":true,"has_guard":true,"suit_male":true,"suit_female":true,"suit_couple":true,"suit_roommate":true,"suit_quiet":true,"suit_latenight":true,"suit_pet":false,"suit_car":true,"suit_upcountry":false,"suit_intl":false,"suit_budget":false,"suit_comfort":true,"notsuit_allergy":false,"notsuit_quiet":true,"notsuit_nocar":false,"notsuit_female_safety":false,"notsuit_cook":true,"notsuit_pet":true,"notsuit_lowbudget":true,"ghost_ok":true,"couple_ok":true,"storage":"\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u2013 \u0e21\u0e35\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e01\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e40\u0e22\u0e2d\u0e30 / \u0e15\u0e39\u0e49\u0e40\u0e2a\u0e37\u0e49\u0e2d\u0e1c\u0e49\u0e32\u0e43\u0e2b\u0e0d\u0e48","clean":5.0,"quiet":3.5,"safe":5.0,"wifi":4.0,"ac":4.5,"mgmt":5.0,"value":3.5,"pest":1.5,"location":4.5,"food":4.5,"privacy":3.5,"female":5.0,"recommend":4.5,"seqw":4.125,"dist_tier":3,"code":"041"}};
+function showPg(id){
+  ['pg-intro','pg-quiz','pg-result'].forEach(function(p){
+    document.getElementById(p).style.display='none';
+  });
+  document.getElementById(id).style.display=(id==='pg-intro')?'flex':'block';
+  window.scrollTo(0,0);
+}
+
+var ANS={}, STEP=0;
+
+var STEPS=[
+  {badge:'1/8 \u00b7 \u0e15\u0e31\u0e27\u0e15\u0e19\u0e02\u0e2d\u0e07\u0e19\u0e49\u0e2d\u0e07',
+   tip:'\u0e1e\u0e35\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e23\u0e39\u0e49\u0e08\u0e31\u0e01\u0e19\u0e49\u0e2d\u0e07\u0e2b\u0e19\u0e48\u0e2d\u0e22\u0e19\u0e30 \u0e08\u0e30\u0e44\u0e14\u0e49\u0e2b\u0e32\u0e2b\u0e2d\u0e44\u0e14\u0e49\u0e16\u0e39\u0e01\u0e15\u0e49\u0e2d\u0e07\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14 &#x1F917;',
+   qs:[
+    {id:'gender',title:'\u0e19\u0e49\u0e2d\u0e07\u0e40\u0e1b\u0e47\u0e19\u0e19\u0e31\u0e01\u0e28\u0e36\u0e01\u0e29\u0e32...',type:'single',opts:[
+      {v:'female',ic:'&#x1F469;&#x200D;&#x1F393;',lb:'\u0e2b\u0e0d\u0e34\u0e07'},
+      {v:'male',ic:'&#x1F468;&#x200D;&#x1F393;',lb:'\u0e0a\u0e32\u0e22'},
+      {v:'any',ic:'&#x1F60A;',lb:'\u0e44\u0e21\u0e48\u0e23\u0e30\u0e1a\u0e38'}
+    ]},
+    {id:'living_with',title:'\u0e19\u0e49\u0e2d\u0e07\u0e08\u0e30\u0e2d\u0e22\u0e39\u0e48\u0e01\u0e31\u0e1a\u0e43\u0e04\u0e23\u0e43\u0e19\u0e2b\u0e2d?',type:'single',opts:[
+      {v:'alone',ic:'&#x1F9CD;',lb:'\u0e2d\u0e22\u0e39\u0e48\u0e04\u0e19\u0e40\u0e14\u0e35\u0e22\u0e27'},
+      {v:'couple',ic:'&#x1F491;',lb:'\u0e2d\u0e22\u0e39\u0e48\u0e01\u0e31\u0e1a\u0e41\u0e1f\u0e19'},
+      {v:'roommate',ic:'&#x1F46B;',lb:'\u0e2d\u0e22\u0e39\u0e48\u0e01\u0e31\u0e1a\u0e23\u0e39\u0e21\u0e40\u0e21\u0e17/\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e19'}
+    ]},
+    {id:'has_pet',title:'\u0e19\u0e49\u0e2d\u0e07\u0e40\u0e25\u0e35\u0e49\u0e22\u0e07\u0e2a\u0e31\u0e15\u0e27\u0e4c\u0e14\u0e49\u0e27\u0e22\u0e44\u0e2b\u0e21?',type:'single',opts:[
+      {v:'yes',ic:'&#x1F431;',lb:'\u0e21\u0e35\u0e2a\u0e31\u0e15\u0e27\u0e4c\u0e40\u0e25\u0e35\u0e49\u0e22\u0e07'},
+      {v:'no',ic:'&#x1F645;',lb:'\u0e44\u0e21\u0e48\u0e21\u0e35'}
+    ]}
+  ]},
+  {badge:'2/8 \u00b7 \u0e23\u0e30\u0e22\u0e30\u0e17\u0e32\u0e07 & \u0e01\u0e32\u0e23\u0e40\u0e14\u0e34\u0e19\u0e17\u0e32\u0e07',
+   tip:'\u0e2b\u0e2d\u0e40\u0e14\u0e34\u0e19\u0e44\u0e14\u0e49\u0e14\u0e35\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e04\u0e19\u0e44\u0e21\u0e48\u0e21\u0e35\u0e23\u0e16 \u0e16\u0e49\u0e32\u0e21\u0e35\u0e23\u0e16\u0e40\u0e2d\u0e07\u0e01\u0e47\u0e21\u0e35\u0e15\u0e31\u0e27\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e02\u0e36\u0e49\u0e19\u0e40\u0e22\u0e2d\u0e30 &#x1F6F5;',
+   qs:[
+    {id:'dist_pref',title:'\u0e2d\u0e22\u0e32\u0e01\u0e40\u0e14\u0e34\u0e19\u0e16\u0e36\u0e07\u0e1b\u0e23\u0e30\u0e15\u0e39\u0e2b\u0e25\u0e31\u0e01 \u0e21\u0e18. \u0e23\u0e31\u0e07\u0e2a\u0e34\u0e15\u0e20\u0e32\u0e22\u0e43\u0e19\u0e01\u0e35\u0e48\u0e19\u0e32\u0e17\u0e35?',type:'single',opts:[
+      {v:'1',ic:'&#x1F6B6;&#x200D;&#x2642;&#xFE0F;',lb:'\u0e19\u0e49\u0e2d\u0e22\u0e01\u0e27\u0e48\u0e32 5 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19\u0e44\u0e14\u0e49\u0e40\u0e25\u0e22)'},
+      {v:'2',ic:'&#x1F6B6;',lb:'5\u201310 \u0e19\u0e32\u0e17\u0e35 (\u0e40\u0e14\u0e34\u0e19\u0e2a\u0e1a\u0e32\u0e22)'},
+      {v:'3',ic:'&#x1F6B2;',lb:'10\u201320 \u0e19\u0e32\u0e17\u0e35 (\u0e1b\u0e31\u0e48\u0e19\u0e44\u0e14\u0e49\u0e2b\u0e23\u0e37\u0e2d\u0e21\u0e35\u0e23\u0e16)'},
+      {v:'5',ic:'&#x1F697;',lb:'\u0e21\u0e35\u0e23\u0e16\u0e40\u0e2d\u0e07 \u0e44\u0e21\u0e48\u0e01\u0e31\u0e07\u0e27\u0e25\u0e23\u0e30\u0e22\u0e30\u0e17\u0e32\u0e07'}
+    ]},
+    {id:'has_car',title:'\u0e19\u0e49\u0e2d\u0e07\u0e21\u0e35\u0e23\u0e16\u0e2a\u0e48\u0e27\u0e19\u0e15\u0e31\u0e27\u0e44\u0e2b\u0e21?',type:'single',opts:[
+      {v:'yes',ic:'&#x1F6F5;',lb:'\u0e21\u0e35\u0e23\u0e16 / \u0e21\u0e2d\u0e40\u0e15\u0e2d\u0e23\u0e4c\u0e44\u0e0b\u0e04\u0e4c'},
+      {v:'no',ic:'&#x1F6B6;',lb:'\u0e44\u0e21\u0e48\u0e21\u0e35 \u0e1e\u0e36\u0e48\u0e07 Grab/\u0e27\u0e34\u0e19\u0e44\u0e14\u0e49'}
+    ]},
+    {id:'transport',title:'\u0e01\u0e32\u0e23\u0e40\u0e14\u0e34\u0e19\u0e17\u0e32\u0e07\u0e17\u0e35\u0e48\u0e19\u0e49\u0e2d\u0e07\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23 (\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e44\u0e14\u0e49\u0e2b\u0e25\u0e32\u0e22\u0e02\u0e49\u0e2d)',type:'multi',opts:[
+      {v:'win',ic:'&#x1F6F5;',lb:'\u0e27\u0e34\u0e19\u0e21\u0e2d\u0e40\u0e15\u0e2d\u0e23\u0e4c\u0e44\u0e0b\u0e04\u0e4c\u0e43\u0e01\u0e25\u0e49\u0e2b\u0e2d'},
+      {v:'grab',ic:'&#x1F4F1;',lb:'\u0e40\u0e23\u0e35\u0e22\u0e01 Grab \u0e44\u0e14\u0e49\u0e07\u0e48\u0e32\u0e22'},
+      {v:'shuttle',ic:'&#x1F690;',lb:'\u0e23\u0e16\u0e15\u0e39\u0e49\u0e02\u0e2d\u0e07\u0e2b\u0e2d\u0e1e\u0e31\u0e01'},
+      {v:'none',ic:'&#x2705;',lb:'\u0e44\u0e21\u0e48\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e01\u0e33\u0e2b\u0e19\u0e14'}
+    ]}
+  ]},
+  {badge:'3/8 \u00b7 \u0e07\u0e1a\u0e1b\u0e23\u0e30\u0e21\u0e32\u0e13',
+   tip:'\u0e04\u0e48\u0e32\u0e40\u0e0a\u0e48\u0e32+\u0e04\u0e48\u0e32\u0e44\u0e1f+\u0e04\u0e48\u0e32\u0e19\u0e49\u0e33\u0e23\u0e27\u0e21\u0e01\u0e31\u0e19\u0e15\u0e49\u0e2d\u0e07\u0e2d\u0e22\u0e39\u0e48\u0e43\u0e19\u0e01\u0e23\u0e2d\u0e1a\u0e17\u0e35\u0e48\u0e23\u0e31\u0e1a\u0e44\u0e2b\u0e27\u0e19\u0e30 &#x1F4A1;',
+   qs:[
+    {id:'budget',title:'\u0e07\u0e1a\u0e04\u0e48\u0e32\u0e40\u0e0a\u0e48\u0e32\u0e02\u0e2d\u0e07\u0e19\u0e49\u0e2d\u0e07 (\u0e15\u0e48\u0e2d\u0e40\u0e14\u0e37\u0e2d\u0e19 \u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e23\u0e27\u0e21\u0e04\u0e48\u0e32\u0e44\u0e1f)',type:'single',opts:[
+      {v:'1',ic:'&#x1F49A;',lb:'\u0e19\u0e49\u0e2d\u0e22\u0e01\u0e27\u0e48\u0e32 3,000 \u0e1a\u0e32\u0e17'},
+      {v:'2',ic:'&#x1F49B;',lb:'3,000\u20135,000 \u0e1a\u0e32\u0e17'},
+      {v:'3',ic:'&#x1F7E0;',lb:'5,000\u20137,000 \u0e1a\u0e32\u0e17'},
+      {v:'4',ic:'&#x1F534;',lb:'7,000\u201310,000 \u0e1a\u0e32\u0e17'},
+      {v:'5',ic:'&#x1F49C;',lb:'10,000 \u0e1a\u0e32\u0e17\u0e02\u0e36\u0e49\u0e19\u0e44\u0e1b'}
+    ]},
+    {id:'elec',title:'\u0e04\u0e48\u0e32\u0e44\u0e1f\u0e17\u0e35\u0e48\u0e19\u0e49\u0e2d\u0e07\u0e22\u0e2d\u0e21\u0e23\u0e31\u0e1a\u0e44\u0e14\u0e49?',type:'single',opts:[
+      {v:'1',ic:'&#x26A1;',lb:'\u0e15\u0e32\u0e21\u0e01\u0e32\u0e23\u0e44\u0e1f\u0e1f\u0e49\u0e32 (~4 \u0e1a\u0e32\u0e17/\u0e2b\u0e19\u0e48\u0e27\u0e22) \u0e1b\u0e23\u0e30\u0e2b\u0e22\u0e31\u0e14\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14'},
+      {v:'2',ic:'&#x1F50C;',lb:'5\u20136 \u0e1a\u0e32\u0e17/\u0e2b\u0e19\u0e48\u0e27\u0e22'},
+      {v:'3',ic:'&#x1F4A1;',lb:'7\u20138 \u0e1a\u0e32\u0e17/\u0e2b\u0e19\u0e48\u0e27\u0e22'},
+      {v:'4',ic:'&#x1F31F;',lb:'\u0e21\u0e32\u0e01\u0e01\u0e27\u0e48\u0e32 8 \u0e1a\u0e32\u0e17 \u0e01\u0e47\u0e44\u0e14\u0e49 \u0e16\u0e49\u0e32\u0e2b\u0e2d\u0e14\u0e35\u0e08\u0e23\u0e34\u0e07'}
+    ]},
+    {id:'contract',title:'\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e2a\u0e31\u0e0d\u0e0d\u0e32\u0e40\u0e0a\u0e48\u0e32\u0e41\u0e1a\u0e1a\u0e44\u0e2b\u0e19?',type:'single',opts:[
+      {v:'monthly',ic:'&#x1F4C5;',lb:'\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 \u0e22\u0e37\u0e14\u0e2b\u0e22\u0e38\u0e48\u0e19\u0e2a\u0e39\u0e07\u0e2a\u0e38\u0e14'},
+      {v:'3mo',ic:'&#x1F4C6;',lb:'3 \u0e40\u0e14\u0e37\u0e2d\u0e19'},
+      {v:'6mo',ic:'&#x1F5D3;',lb:'6 \u0e40\u0e14\u0e37\u0e2d\u0e19'},
+      {v:'12mo',ic:'&#x1F4CB;',lb:'12 \u0e40\u0e14\u0e37\u0e2d\u0e19 \u0e01\u0e47\u0e44\u0e14\u0e49 \u0e44\u0e21\u0e48\u0e1b\u0e31\u0e0d\u0e2b\u0e32'}
+    ]}
+  ]},
+  {badge:'4/8 \u00b7 \u0e1b\u0e23\u0e30\u0e40\u0e20\u0e17\u0e17\u0e35\u0e48\u0e1e\u0e31\u0e01 & \u0e2b\u0e49\u0e2d\u0e07',
+   tip:'\u0e04\u0e2d\u0e19\u0e42\u0e14\u0e21\u0e31\u0e01\u0e2a\u0e48\u0e27\u0e19\u0e01\u0e25\u0e32\u0e07\u0e04\u0e23\u0e1a\u0e01\u0e27\u0e48\u0e32 \u0e41\u0e15\u0e48\u0e23\u0e32\u0e04\u0e32\u0e2a\u0e39\u0e07\u0e01\u0e27\u0e48\u0e32 \u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e1b\u0e01\u0e15\u0e34\u0e2d\u0e32\u0e08\u0e16\u0e39\u0e01\u0e01\u0e27\u0e48\u0e32\u0e41\u0e25\u0e30\u0e43\u0e01\u0e25\u0e49\u0e21\u0e2b\u0e32\u0e25\u0e31\u0e22\u0e01\u0e27\u0e48\u0e32 &#x1F3E2;',
+   qs:[
+    {id:'dorm_type',title:'\u0e19\u0e49\u0e2d\u0e07\u0e0a\u0e2d\u0e1a\u0e17\u0e35\u0e48\u0e1e\u0e31\u0e01\u0e41\u0e1a\u0e1a\u0e44\u0e2b\u0e19?',type:'single',opts:[
+      {v:'dorm',ic:'&#x1F3E0;',lb:'\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e19\u0e2d\u0e01\u0e21\u0e2b\u0e32\u0e27\u0e34\u0e17\u0e22\u0e32\u0e25\u0e31\u0e22'},
+      {v:'condo',ic:'&#x1F3E2;',lb:'\u0e04\u0e2d\u0e19\u0e42\u0e14\u0e21\u0e34\u0e40\u0e19\u0e35\u0e22\u0e21'},
+      {v:'any',ic:'&#x1F937;',lb:'\u0e44\u0e21\u0e48\u0e2a\u0e33\u0e04\u0e31\u0e0d'}
+    ]},
+    {id:'room_type',title:'\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e2b\u0e49\u0e2d\u0e07\u0e41\u0e1a\u0e1a\u0e44\u0e2b\u0e19?',type:'single',opts:[
+      {v:'studio',ic:'&#x1F6CF;',lb:'Studio (\u0e23\u0e27\u0e21\u0e17\u0e38\u0e01\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48)'},
+      {v:'1br',ic:'&#x1F6AA;',lb:'1 Bedroom (\u0e41\u0e22\u0e01\u0e2b\u0e49\u0e2d\u0e07\u0e19\u0e2d\u0e19)'},
+      {v:'2br',ic:'&#x1F3E0;',lb:'2 Bedroom (\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a 2 \u0e04\u0e19)'},
+      {v:'any',ic:'&#x1F60A;',lb:'\u0e44\u0e21\u0e48\u0e2a\u0e33\u0e04\u0e31\u0e0d \u0e02\u0e2d\u0e14\u0e39\u0e44\u0e14\u0e49\u0e40\u0e25\u0e22'}
+    ]}
+  ]},
+  {badge:'5/8 \u00b7 \u0e2a\u0e34\u0e48\u0e07\u0e2d\u0e33\u0e19\u0e27\u0e22\u0e04\u0e27\u0e32\u0e21\u0e2a\u0e30\u0e14\u0e27\u0e01 & \u0e04\u0e27\u0e32\u0e21\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22',
+   tip:'\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e41\u0e04\u0e48\u0e17\u0e35\u0e48 \u201c\u0e15\u0e49\u0e2d\u0e07\u0e21\u0e35\u0e08\u0e23\u0e34\u0e07\u0e46\u201d \u0e19\u0e30 \u0e16\u0e49\u0e32\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e22\u0e2d\u0e30\u0e44\u0e1b\u0e2d\u0e32\u0e08\u0e40\u0e2b\u0e25\u0e37\u0e2d\u0e15\u0e31\u0e27\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e19\u0e49\u0e2d\u0e22 &#x1F3AF;',
+   qs:[
+    {id:'amenities',title:'\u0e2a\u0e34\u0e48\u0e07\u0e2d\u0e33\u0e19\u0e27\u0e22\u0e04\u0e27\u0e32\u0e21\u0e2a\u0e30\u0e14\u0e27\u0e01\u0e17\u0e35\u0e48\u0e19\u0e49\u0e2d\u0e07 \u201c\u0e15\u0e49\u0e2d\u0e07\u0e21\u0e35\u201d (\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e44\u0e14\u0e49\u0e2b\u0e25\u0e32\u0e22\u0e02\u0e49\u0e2d)',type:'multi',opts:[
+      {v:'fitness',ic:'&#x1F3CB;',lb:'\u0e1f\u0e34\u0e15\u0e40\u0e19\u0e2a'},
+      {v:'pool',ic:'&#x1F3CA;',lb:'\u0e2a\u0e23\u0e30\u0e27\u0e48\u0e32\u0e22\u0e19\u0e49\u0e33'},
+      {v:'cowork',ic:'&#x1F4DA;',lb:'\u0e2b\u0e49\u0e2d\u0e07 Co-working / \u0e2d\u0e48\u0e32\u0e19\u0e2b\u0e19\u0e31\u0e07\u0e2a\u0e37\u0e2d'},
+      {v:'parking',ic:'&#x1F697;',lb:'\u0e17\u0e35\u0e48\u0e08\u0e2d\u0e14\u0e23\u0e16\u0e40\u0e1e\u0e35\u0e22\u0e07\u0e1e\u0e2d'},
+      {v:'shop',ic:'&#x1F6D2;',lb:'\u0e23\u0e49\u0e32\u0e19\u0e2a\u0e30\u0e14\u0e27\u0e01\u0e0b\u0e37\u0e49\u0e2d'},
+      {v:'laundry',ic:'&#x1F455;',lb:'\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e0b\u0e31\u0e01\u0e1c\u0e49\u0e32\u0e2b\u0e22\u0e2d\u0e14\u0e40\u0e2b\u0e23\u0e35\u0e22\u0e0d'},
+      {v:'none',ic:'&#x2705;',lb:'\u0e44\u0e21\u0e48\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e1e\u0e34\u0e40\u0e28\u0e29'}
+    ]},
+    {id:'security',title:'\u0e23\u0e30\u0e1a\u0e1a\u0e04\u0e27\u0e32\u0e21\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22\u0e17\u0e35\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23 (\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e44\u0e14\u0e49\u0e2b\u0e25\u0e32\u0e22\u0e02\u0e49\u0e2d)',type:'multi',opts:[
+      {v:'keycard',ic:'&#x1F4B3;',lb:'\u0e04\u0e35\u0e22\u0e4c\u0e01\u0e32\u0e23\u0e4c\u0e14/\u0e41\u0e15\u0e30\u0e1a\u0e31\u0e15\u0e23'},
+      {v:'fingerprint',ic:'&#x1F446;',lb:'\u0e2a\u0e41\u0e01\u0e19\u0e19\u0e34\u0e49\u0e27/\u0e2a\u0e41\u0e01\u0e19\u0e2b\u0e19\u0e49\u0e32'},
+      {v:'cctv',ic:'&#x1F4F9;',lb:'\u0e01\u0e25\u0e49\u0e2d\u0e07\u0e27\u0e07\u0e08\u0e23\u0e1b\u0e34\u0e14 CCTV'},
+      {v:'guard',ic:'&#x1F46E;',lb:'\u0e23\u0e1b\u0e20. 24 \u0e0a\u0e31\u0e48\u0e27\u0e42\u0e21\u0e07'},
+      {v:'any',ic:'&#x1F513;',lb:'\u0e44\u0e21\u0e48\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e1e\u0e34\u0e40\u0e28\u0e29'}
+    ]}
+  ]},
+  {badge:'6/8 \u00b7 \u0e44\u0e25\u0e1f\u0e4c\u0e2a\u0e44\u0e15\u0e25\u0e4c',
+   tip:'\u0e19\u0e49\u0e2d\u0e07\u0e15\u0e49\u0e2d\u0e07\u0e15\u0e2d\u0e1a\u0e15\u0e32\u0e21\u0e04\u0e27\u0e32\u0e21\u0e08\u0e23\u0e34\u0e07\u0e19\u0e30 \u0e1e\u0e35\u0e48\u0e41\u0e04\u0e48\u0e2d\u0e22\u0e32\u0e01\u0e2b\u0e32\u0e2b\u0e2d\u0e17\u0e35\u0e48\u0e40\u0e02\u0e49\u0e32\u0e01\u0e31\u0e1a\u0e19\u0e49\u0e2d\u0e07\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14 &#x1F60A;',
+   qs:[
+    {id:'noise',title:'\u0e19\u0e49\u0e2d\u0e07\u0e0a\u0e2d\u0e1a\u0e1a\u0e23\u0e23\u0e22\u0e32\u0e01\u0e32\u0e28\u0e2b\u0e2d\u0e41\u0e1a\u0e1a\u0e44\u0e2b\u0e19?',type:'single',opts:[
+      {v:'quiet',ic:'&#x1F910;',lb:'\u0e2a\u0e07\u0e1a\u0e21\u0e32\u0e01 \u0e44\u0e21\u0e48\u0e0a\u0e2d\u0e1a\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e23\u0e1a\u0e01\u0e27\u0e19\u0e40\u0e25\u0e22'},
+      {v:'moderate',ic:'&#x1F60C;',lb:'\u0e04\u0e48\u0e2d\u0e19\u0e02\u0e49\u0e32\u0e07\u0e40\u0e07\u0e35\u0e22\u0e1a \u0e1e\u0e2d\u0e23\u0e31\u0e1a\u0e44\u0e14\u0e49\u0e1a\u0e49\u0e32\u0e07'},
+      {v:'any',ic:'&#x1F389;',lb:'\u0e44\u0e21\u0e48\u0e2a\u0e33\u0e04\u0e31\u0e0d \u0e2d\u0e22\u0e39\u0e48\u0e01\u0e31\u0e1a\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e44\u0e14\u0e49'}
+    ]},
+    {id:'latenight',title:'\u0e19\u0e49\u0e2d\u0e07\u0e01\u0e25\u0e31\u0e1a\u0e2b\u0e2d\u0e14\u0e36\u0e01 (\u0e2b\u0e25\u0e31\u0e07 4 \u0e17\u0e38\u0e48\u0e21) \u0e1a\u0e48\u0e2d\u0e22\u0e44\u0e2b\u0e21?',type:'single',opts:[
+      {v:'often',ic:'&#x1F319;',lb:'\u0e1a\u0e48\u0e2d\u0e22\u0e21\u0e32\u0e01 \u0e40\u0e01\u0e37\u0e2d\u0e1a\u0e17\u0e38\u0e01\u0e27\u0e31\u0e19'},
+      {v:'sometimes',ic:'&#x1F31B;',lb:'\u0e19\u0e32\u0e19\u0e46 \u0e04\u0e23\u0e31\u0e49\u0e07'},
+      {v:'rarely',ic:'&#x1F31E;',lb:'\u0e41\u0e17\u0e1a\u0e44\u0e21\u0e48\u0e40\u0e25\u0e22'}
+    ]},
+    {id:'allergy',title:'\u0e19\u0e49\u0e2d\u0e07\u0e41\u0e1e\u0e49\u0e1d\u0e38\u0e48\u0e19\u0e2b\u0e23\u0e37\u0e2d\u0e41\u0e21\u0e25\u0e07\u0e44\u0e2b\u0e21?',type:'single',opts:[
+      {v:'yes',ic:'&#x1F927;',lb:'\u0e41\u0e1e\u0e49\u0e21\u0e32\u0e01 \u0e15\u0e49\u0e2d\u0e07\u0e23\u0e30\u0e27\u0e31\u0e07'},
+      {v:'mild',ic:'&#x1F624;',lb:'\u0e41\u0e1e\u0e49\u0e19\u0e34\u0e14\u0e2b\u0e19\u0e48\u0e2d\u0e22'},
+      {v:'no',ic:'&#x1F60A;',lb:'\u0e44\u0e21\u0e48\u0e41\u0e1e\u0e49\u0e40\u0e25\u0e22'}
+    ]},
+    {id:'cook',title:'\u0e19\u0e49\u0e2d\u0e07\u0e0a\u0e2d\u0e1a\u0e17\u0e33\u0e2d\u0e32\u0e2b\u0e32\u0e23\u0e40\u0e2d\u0e07\u0e44\u0e2b\u0e21?',type:'single',opts:[
+      {v:'yes',ic:'&#x1F468;&#x200D;&#x1F373;',lb:'\u0e0a\u0e2d\u0e1a\u0e21\u0e32\u0e01 \u0e15\u0e49\u0e2d\u0e07\u0e17\u0e33\u0e40\u0e2d\u0e07\u0e1a\u0e48\u0e2d\u0e22'},
+      {v:'sometimes',ic:'&#x1F373;',lb:'\u0e1a\u0e32\u0e07\u0e04\u0e23\u0e31\u0e49\u0e07'},
+      {v:'no',ic:'&#x1F6F5;',lb:'\u0e44\u0e21\u0e48\u0e40\u0e04\u0e22\u0e17\u0e33 \u0e2a\u0e31\u0e48\u0e07/\u0e0b\u0e37\u0e49\u0e2d\u0e01\u0e34\u0e19\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e40\u0e14\u0e35\u0e22\u0e27'}
+    ]},
+    {id:'ghost',title:'\u0e19\u0e49\u0e2d\u0e07\u0e01\u0e25\u0e31\u0e27\u0e1c\u0e35\u0e44\u0e2b\u0e21?',type:'single',opts:[
+      {v:'yes',ic:'&#x1F47B;',lb:'\u0e01\u0e25\u0e31\u0e27\u0e21\u0e32\u0e01! \u0e1a\u0e23\u0e23\u0e22\u0e32\u0e01\u0e32\u0e28\u0e2a\u0e33\u0e04\u0e31\u0e0d\u0e21\u0e32\u0e01'},
+      {v:'mild',ic:'&#x1F605;',lb:'\u0e01\u0e25\u0e31\u0e27\u0e19\u0e34\u0e14\u0e2b\u0e19\u0e48\u0e2d\u0e22 \u0e1e\u0e2d\u0e23\u0e31\u0e1a\u0e44\u0e14\u0e49'},
+      {v:'no',ic:'&#x1F60E;',lb:'\u0e44\u0e21\u0e48\u0e01\u0e25\u0e31\u0e27\u0e40\u0e25\u0e22'}
+    ]},
+    {id:'storage',title:'\u0e19\u0e49\u0e2d\u0e07\u0e21\u0e35\u0e02\u0e2d\u0e07\u0e2a\u0e48\u0e27\u0e19\u0e15\u0e31\u0e27\u0e40\u0e22\u0e2d\u0e30\u0e44\u0e2b\u0e21?',type:'single',opts:[
+      {v:'lot',ic:'&#x1F4E6;',lb:'\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01 \u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e22\u0e2d\u0e30'},
+      {v:'medium',ic:'&#x1F392;',lb:'\u0e1b\u0e32\u0e19\u0e01\u0e25\u0e32\u0e07 \u0e08\u0e31\u0e14\u0e27\u0e32\u0e07\u0e14\u0e35\u0e01\u0e47\u0e42\u0e2d\u0e40\u0e04'},
+      {v:'little',ic:'&#x1F45C;',lb:'\u0e19\u0e49\u0e2d\u0e22 \u0e44\u0e21\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e1e\u0e34\u0e40\u0e28\u0e29'}
+    ]}
+  ]},
+  {badge:'7/8 \u00b7 \u0e2a\u0e34\u0e48\u0e07\u0e17\u0e35\u0e48\u0e2a\u0e33\u0e04\u0e31\u0e0d\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14',
+   tip:'\u0e1a\u0e2d\u0e01\u0e1e\u0e35\u0e48\u0e2b\u0e19\u0e48\u0e2d\u0e22\u0e19\u0e30 \u0e19\u0e49\u0e2d\u0e07\u0e43\u0e2b\u0e49\u0e04\u0e27\u0e32\u0e21\u0e2a\u0e33\u0e04\u0e31\u0e0d\u0e40\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e2d\u0e30\u0e44\u0e23\u0e21\u0e32\u0e01\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14 &#x1F31F;',
+   qs:[
+    {id:'priorities',title:'\u0e19\u0e49\u0e2d\u0e07\u0e43\u0e2b\u0e49\u0e04\u0e27\u0e32\u0e21\u0e2a\u0e33\u0e04\u0e31\u0e0d\u0e40\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e43\u0e14\u0e21\u0e32\u0e01\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14? (\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e44\u0e21\u0e48\u0e40\u0e01\u0e34\u0e19 4 \u0e02\u0e49\u0e2d)',type:'multi',max:4,opts:[
+      {v:'clean',ic:'&#x2728;',lb:'\u0e04\u0e27\u0e32\u0e21\u0e2a\u0e30\u0e2d\u0e32\u0e14'},
+      {v:'quiet',ic:'&#x1F910;',lb:'\u0e04\u0e27\u0e32\u0e21\u0e40\u0e07\u0e35\u0e22\u0e1a'},
+      {v:'safe',ic:'&#x1F512;',lb:'\u0e04\u0e27\u0e32\u0e21\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22'},
+      {v:'wifi',ic:'&#x1F4F6;',lb:'\u0e04\u0e38\u0e13\u0e20\u0e32\u0e1e\u0e2d\u0e34\u0e19\u0e40\u0e17\u0e2d\u0e23\u0e4c\u0e40\u0e19\u0e47\u0e15'},
+      {v:'ac',ic:'&#x2744;',lb:'\u0e2a\u0e20\u0e32\u0e1e\u0e41\u0e2d\u0e23\u0e4c'},
+      {v:'mgmt',ic:'&#x1F3E2;',lb:'\u0e01\u0e32\u0e23\u0e15\u0e2d\u0e1a\u0e2a\u0e19\u0e2d\u0e07\u0e02\u0e2d\u0e07\u0e19\u0e34\u0e15\u0e34'},
+      {v:'value',ic:'&#x1F4B0;',lb:'\u0e04\u0e27\u0e32\u0e21\u0e04\u0e38\u0e49\u0e21\u0e04\u0e48\u0e32\u0e40\u0e07\u0e34\u0e19'},
+      {v:'pest',ic:'&#x1F6AB;',lb:'\u0e44\u0e21\u0e48\u0e21\u0e35\u0e1b\u0e31\u0e0d\u0e2b\u0e32\u0e41\u0e21\u0e25\u0e07'},
+      {v:'location',ic:'&#x1F4CD;',lb:'\u0e17\u0e33\u0e40\u0e25\u0e2a\u0e30\u0e14\u0e27\u0e01'},
+      {v:'food',ic:'&#x1F35C;',lb:'\u0e2d\u0e32\u0e2b\u0e32\u0e23\u0e43\u0e01\u0e25\u0e49\u0e40\u0e04\u0e35\u0e22\u0e07\u0e14\u0e35'},
+      {v:'privacy',ic:'&#x1F510;',lb:'\u0e04\u0e27\u0e32\u0e21\u0e40\u0e1b\u0e47\u0e19\u0e2a\u0e48\u0e27\u0e19\u0e15\u0e31\u0e27'},
+      {v:'female',ic:'&#x1F469;',lb:'\u0e04\u0e27\u0e32\u0e21\u0e40\u0e2b\u0e21\u0e32\u0e30\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e19\u0e31\u0e01\u0e28\u0e36\u0e01\u0e29\u0e32\u0e2b\u0e0d\u0e34\u0e07'}
+    ]}
+  ]},
+  {badge:'8/8 \u00b7 \u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e40\u0e15\u0e34\u0e21',
+   tip:'\u0e04\u0e33\u0e16\u0e32\u0e21\u0e2a\u0e38\u0e14\u0e17\u0e49\u0e32\u0e22\u0e41\u0e25\u0e49\u0e27\u0e19\u0e30 \u0e2d\u0e35\u0e01\u0e19\u0e34\u0e14\u0e40\u0e14\u0e35\u0e22\u0e27 &#x1F60D;',
+   qs:[
+    {id:'special',title:'\u0e19\u0e49\u0e2d\u0e07\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e1e\u0e34\u0e40\u0e28\u0e29\u0e44\u0e2b\u0e21? (\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e44\u0e14\u0e49\u0e2b\u0e25\u0e32\u0e22\u0e02\u0e49\u0e2d)',type:'multi',opts:[
+      {v:'female_safety',ic:'&#x1F6E1;',lb:'\u0e19\u0e31\u0e01\u0e28\u0e36\u0e01\u0e29\u0e32\u0e2b\u0e0d\u0e34\u0e07\u0e17\u0e35\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e04\u0e27\u0e32\u0e21\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22\u0e2a\u0e39\u0e07'},
+      {v:'upcountry',ic:'&#x1F3D9;',lb:'\u0e21\u0e32\u0e08\u0e32\u0e01\u0e15\u0e48\u0e32\u0e07\u0e08\u0e31\u0e07\u0e2b\u0e27\u0e31\u0e14'},
+      {v:'intl',ic:'&#x1F30D;',lb:'\u0e19\u0e31\u0e01\u0e28\u0e36\u0e01\u0e29\u0e32\u0e15\u0e48\u0e32\u0e07\u0e0a\u0e32\u0e15\u0e34'},
+      {v:'budget_strict',ic:'&#x1FAB4;',lb:'\u0e07\u0e1a\u0e08\u0e33\u0e01\u0e31\u0e14\u0e21\u0e32\u0e01 \u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e2b\u0e2d\u0e23\u0e32\u0e04\u0e32\u0e16\u0e39\u0e01'},
+      {v:'comfort',ic:'&#x1F6CB;',lb:'\u0e0a\u0e2d\u0e1a\u0e04\u0e27\u0e32\u0e21\u0e2a\u0e30\u0e14\u0e27\u0e01\u0e2a\u0e1a\u0e32\u0e22\u0e04\u0e23\u0e1a\u0e04\u0e23\u0e31\u0e19'},
+      {v:'none',ic:'&#x2705;',lb:'\u0e44\u0e21\u0e48\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e1e\u0e34\u0e40\u0e28\u0e29'}
+    ]}
+  ]}
+];
+
+function ga(id){return ANS[id]||[];}
+function has(id,v){return ga(id).indexOf(v)>=0;}
+
+function renderStep(){
+  var s=STEPS[STEP];
+  var pct=Math.round((STEP/STEPS.length)*100);
+  document.getElementById('stepLbl').textContent='\u0e02\u0e31\u0e49\u0e19\u0e15\u0e2d\u0e19 '+(STEP+1)+'/'+STEPS.length;
+  document.getElementById('stepPct').textContent=pct+'%';
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('btnBack').disabled=(STEP===0);
+  var html='<div class="sect-badge">&#x1F4CC; '+s.badge+'</div>';
+  html+='<div class="tip-box">&#x1F4AC; '+s.tip+'</div>';
+  s.qs.forEach(function(q){html+=buildQ(q);});
+  document.getElementById('qContent').innerHTML=html;
+  s.qs.forEach(function(q){
+    q.opts.forEach(function(o){
+      var els=document.querySelectorAll('[data-q="'+q.id+'"][data-v="'+o.v+'"]');
+      for(var i=0;i<els.length;i++){
+        (function(el,qid,val,isM,mx){
+          el.addEventListener('click',function(){pick(qid,val,isM,mx);});
+        })(els[i],q.id,o.v,q.type==='multi',q.max||99);
+      }
+    });
+  });
+  checkNext();
+}
+
+function buildQ(q){
+  var cur=ga(q.id);
+  var h='<div class="q-card"><div class="q-title">'+q.title+'</div>';
+  if(q.max) h+='<div class="m-hint" style="color:#7C3AED">\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e44\u0e14\u0e49\u0e44\u0e21\u0e48\u0e40\u0e01\u0e34\u0e19 '+q.max+' \u0e02\u0e49\u0e2d</div>';
+  else if(q.type==='multi') h+='<div class="m-hint" style="color:#6B7280">\u0e01\u0e14\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e25\u0e37\u0e2d\u0e01 \u0e01\u0e14\u0e2d\u0e35\u0e01\u0e04\u0e23\u0e31\u0e49\u0e07\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e22\u0e01\u0e40\u0e25\u0e34\u0e01</div>';
+  if(q.type==='single'){
+    h+='<div class="opts">';
+    q.opts.forEach(function(o){
+      var s=cur.indexOf(o.v)>=0?' sel':'';
+      h+='<button class="opt'+s+'" data-q="'+q.id+'" data-v="'+o.v+'"><span class="opt-ic">'+o.ic+'</span><span>'+o.lb+'</span></button>';
+    });
+    h+='</div>';
+  } else {
+    h+='<div class="tags">';
+    q.opts.forEach(function(o){
+      var s=cur.indexOf(o.v)>=0?' sel':'';
+      h+='<div class="tag'+s+'" data-q="'+q.id+'" data-v="'+o.v+'">'+o.ic+' '+o.lb+'</div>';
+    });
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+
+function pick(qid,val,isM,mx){
+  if(!ANS[qid]) ANS[qid]=[];
+  var cur=ANS[qid], idx=cur.indexOf(val);
+  if(isM){ if(idx>=0) cur.splice(idx,1); else if(cur.length<mx) cur.push(val); }
+  else ANS[qid]=[val];
+  document.querySelectorAll('[data-q="'+qid+'"]').forEach(function(el){
+    var on=(ANS[qid]||[]).indexOf(el.getAttribute('data-v'))>=0;
+    if(on) el.classList.add('sel'); else el.classList.remove('sel');
+  });
+  checkNext();
+}
+
+function allDone(){return STEPS[STEP].qs.every(function(q){return (ANS[q.id]||[]).length>0;});}
+function checkNext(){
+  document.getElementById('btnNext').disabled=!allDone();
+  document.getElementById('btnNext').textContent=(STEP===STEPS.length-1)?'\u2728 \u0e14\u0e39\u0e1c\u0e25\u0e25\u0e31\u0e1e\u0e18\u0e4c':'\u0e16\u0e31\u0e14\u0e44\u0e1b \u2192';
+}
+
+function computeLimitCode(d){
+  var flags=[];
+  var bud=parseInt(ga('budget')[0])||3;
+  if((d.price_tier||3)-bud===1) flags.push('B');
+  var ep=parseInt(ga('elec')[0])||3;
+  if((d.elec_tier||3)>ep) flags.push('E');
+  var dp=parseInt(ga('dist_pref')[0])||5;
+  if((d.dist_tier||2)>dp) flags.push('D');
+  var tp=ga('dorm_type')[0]||'any';
+  if(tp==='condo'&&d.type&&d.type.indexOf('คอนโด')<0) flags.push('T');
+  else if(tp==='dorm'&&d.type&&d.type.indexOf('คอนโด')>=0) flags.push('T');
+  var ns=ga('noise')[0]||'moderate';
+  if(ns==='quiet'&&d.quiet&&d.quiet<4) flags.push('N');
+  var am=ga('amenities');
+  if(am.indexOf('shop')>=0&&!d.has_shop) flags.push('S');
+  if(am.indexOf('laundry')>=0&&!d.has_laundry) flags.push('L');
+  var sec=ga('security');
+  if(sec.indexOf('any')<0){
+    var miss=(sec.indexOf('keycard')>=0&&!d.has_keycard)||(sec.indexOf('fingerprint')>=0&&!d.has_fingerprint)||(sec.indexOf('cctv')>=0&&!d.has_cctv)||(sec.indexOf('guard')>=0&&!d.has_guard);
+    if(miss) flags.push('K');
+  }
+  var gh=ga('ghost')[0]||'no';
+  if((gh==='yes'||gh==='mild')&&!d.ghost_ok) flags.push('G');
+  var st=ga('storage')[0]||'medium';
+  if(st==='lot'&&d.storage&&d.storage.indexOf('น้อย')>=0) flags.push('O');
+  var top=flags.slice(0,3);
+  while(top.length<3) top.push('0');
+  return top.join('');
+}
+
+function contractTier(dc){
+  if(!dc) return 5;
+  if(dc.indexOf('\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19')>=0) return 1;
+  if(dc.indexOf('3')>=0) return 2;
+  if(dc.indexOf('5')>=0||dc.indexOf('6')>=0) return 3;
+  if(dc.indexOf('10')>=0) return 4;
+  return 5;
+}
+
+function score(){
+  var results=[];
+  var studentContractTier={monthly:1,'3mo':2,'6mo':3,'12mo':5}[ga('contract')[0]||'12mo']||5;
+  var bud=parseInt(ga('budget')[0])||3;
+  var am=ga('amenities');
+  var sec=ga('security');
+
+  Object.values(DB).forEach(function(d){
+    var why=[];
+
+    // ═══════════════════════════════════════════
+    // PHASE 1 — HARD FILTERS (ตัดออกทันทีถ้าไม่ผ่าน)
+    // ═══════════════════════════════════════════
+
+    // 1. สัญญาเช่า
+    var dormTier=contractTier(d.contract||'');
+    if(dormTier>studentContractTier){
+      why.push('\u0e2a\u0e31\u0e0d\u0e0d\u0e32\u0e44\u0e21\u0e48\u0e22\u0e37\u0e14\u0e2b\u0e22\u0e38\u0e48\u0e19\u0e1e\u0e2d');
+    }
+
+    // 2. งบประมาณ (เกิน 1 tier = hard cut)
+    var priceTier=d.price_tier||3;
+    if(priceTier-bud>1){
+      why.push('\u0e23\u0e32\u0e04\u0e32\u0e40\u0e01\u0e34\u0e19\u0e07\u0e1a');
+    }
+
+    // 3. สิ่งอำนวยความสะดวกที่ต้องมี
+    if(am.indexOf('none')<0){
+      if(am.indexOf('pool')>=0    && !d.has_pool)    why.push('\u0e44\u0e21\u0e48\u0e21\u0e35\u0e2a\u0e23\u0e30');
+      if(am.indexOf('fitness')>=0 && !d.has_fitness) why.push('\u0e44\u0e21\u0e48\u0e21\u0e35\u0e1f\u0e34\u0e15\u0e40\u0e19\u0e2a');
+      if(am.indexOf('cowork')>=0  && !d.has_cowork)  why.push('\u0e44\u0e21\u0e48\u0e21\u0e35 co-work');
+      if(am.indexOf('parking')>=0 && !d.has_parking) why.push('\u0e44\u0e21\u0e48\u0e21\u0e35\u0e17\u0e35\u0e48\u0e08\u0e2d\u0e14\u0e23\u0e16');
+    }
+
+    // 4. ไม่มีรถ แต่หอต้องมีรถ
+    if(!has('has_car','yes') && d.need_car){
+      why.push('\u0e15\u0e49\u0e2d\u0e07\u0e21\u0e35\u0e23\u0e16');
+    }
+
+    // 5. เลี้ยงสัตว์ + หอไม่อนุญาต
+    if(has('has_pet','yes') && d.notsuit_pet){
+      why.push('\u0e44\u0e21\u0e48\u0e2d\u0e19\u0e38\u0e0d\u0e32\u0e15\u0e2a\u0e31\u0e15\u0e27\u0e4c\u0e40\u0e25\u0e35\u0e49\u0e22\u0e07');
+    }
+
+    // 6. แพ้แมลง + หอมีปัญหาแมลงหนัก
+    if(ga('allergy')[0]==='yes' && d.notsuit_allergy){
+      why.push('\u0e2b\u0e2d\u0e21\u0e35\u0e1b\u0e31\u0e0d\u0e2b\u0e32\u0e41\u0e21\u0e25\u0e07');
+    }
+
+    // 7. ต้องทำอาหาร + หอไม่อนุญาต
+    if(ga('cook')[0]==='yes' && d.notsuit_cook){
+      why.push('\u0e2b\u0e49\u0e32\u0e21\u0e17\u0e33\u0e2d\u0e32\u0e2b\u0e32\u0e23');
+    }
+
+    // 8. อยู่กับแฟน + หอไม่อนุญาต
+    if(ga('living_with')[0]==='couple' && !d.suit_couple){
+      why.push('\u0e44\u0e21\u0e48\u0e2d\u0e19\u0e38\u0e0d\u0e32\u0e15\u0e04\u0e39\u0e48\u0e23\u0e31\u0e01');
+    }
+
+    // 9. หญิงต้องการความปลอดภัยสูง + หอไม่เหมาะ
+    if(ga('special').indexOf('female_safety')>=0 && d.notsuit_female_safety){
+      why.push('\u0e44\u0e21\u0e48\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e2b\u0e0d\u0e34\u0e07');
+    }
+
+    if(why.length>0){
+      results.push({code:d.code,name:d.name,score:-9999,eliminated:true,why:why});
+      return;
+    }
+
+    // ═══════════════════════════════════════════
+    // PHASE 2 — SOFT SCORING (บวก/ลบคะแนน)
+    // ═══════════════════════════════════════════
+    var sc=(d.seqw||3)*20;
+
+    // ระยะทาง (soft)
+    var dp=parseInt(ga('dist_pref')[0])||5, dd=d.dist_tier||2;
+    sc+=(dd<=dp)?18:-(dd-dp)*15;
+
+    // งบประมาณ (1 tier เกิน = soft penalty)
+    if(priceTier-bud===1) sc-=15;
+    else if(priceTier<bud) sc+=10;
+    else sc+=18;
+
+    // ค่าไฟ (soft)
+    var ep=parseInt(ga('elec')[0])||3, de=d.elec_tier||3;
+    sc+=(de>ep)?-(de-ep)*12:(de===ep?10:14);
+
+    // สัญญา (ยืดหยุ่นกว่าที่ต้องการ = bonus เล็กน้อย)
+    sc+=(dormTier<=studentContractTier)?10:0;
+
+    // ประเภทที่พัก (soft)
+    var tp=ga('dorm_type')[0]||'any';
+    if(tp==='condo'&&d.type&&d.type.indexOf('\u0e04\u0e2d\u0e19\u0e42\u0e14')>=0) sc+=12;
+    else if(tp==='dorm'&&d.type&&d.type.indexOf('\u0e2b\u0e2d')>=0) sc+=10;
+    else if(tp==='condo'&&d.type&&d.type.indexOf('\u0e2b\u0e2d')>=0) sc-=6;
+    else if(tp==='dorm'&&d.type&&d.type.indexOf('\u0e04\u0e2d\u0e19\u0e42\u0e14')>=0) sc-=6;
+
+    // สิ่งอำนวยความสะดวก soft (ร้านสะดวกซื้อ / ซักผ้า — ไม่ hard)
+    if(am.indexOf('shop')>=0)    sc+=d.has_shop?8:-8;
+    if(am.indexOf('laundry')>=0) sc+=d.has_laundry?5:-5;
+
+    // ความปลอดภัย (soft)
+    if(sec.indexOf('any')<0){
+      if(sec.indexOf('keycard')>=0)     sc+=d.has_keycard?8:-12;
+      if(sec.indexOf('fingerprint')>=0) sc+=d.has_fingerprint?8:-12;
+      if(sec.indexOf('cctv')>=0)        sc+=d.has_cctv?8:-10;
+      if(sec.indexOf('guard')>=0)       sc+=d.has_guard?8:-12;
+    }
+
+    // เพศ (soft)
+    var g=ga('gender')[0]||'any';
+    if(g==='female'&&d.suit_female) sc+=10;
+    if(g==='male'&&d.suit_male)     sc+=8;
+
+    // รูมเมท (soft)
+    if(ga('living_with')[0]==='roommate'&&d.suit_roommate) sc+=10;
+
+    // เสียง/บรรยากาศ (soft)
+    var ns=ga('noise')[0]||'moderate';
+    if(ns==='quiet'){if(d.suit_quiet) sc+=14; if(d.notsuit_quiet) sc-=18; sc+=d.quiet?(d.quiet>=4?10:-10):0;}
+    if(has('latenight','often')&&d.suit_latenight) sc+=14;
+
+    // กลัวผี (soft)
+    var gh=ga('ghost')[0]||'no';
+    if(gh==='yes') sc+=d.ghost_ok?10:-15;
+    if(gh==='mild'&&!d.ghost_ok) sc-=6;
+
+    // ของเยอะ (soft)
+    var st=ga('storage')[0]||'medium';
+    if(st==='lot'&&d.storage) sc+=d.storage.indexOf('\u0e40\u0e22\u0e2d\u0e30\u0e21\u0e32\u0e01')>=0?14:(d.storage.indexOf('\u0e19\u0e49\u0e2d\u0e22')>=0?-12:0);
+
+    // SEQW priorities (soft weight)
+    var pm={clean:'clean',quiet:'quiet',safe:'safe',wifi:'wifi',ac:'ac',mgmt:'mgmt',value:'value',pest:'pest',location:'location',food:'food',privacy:'privacy',female:'female'};
+    ga('priorities').forEach(function(p){var k=pm[p];if(k&&d[k]!=null) sc+=d[k]*4;});
+
+    // Special (soft)
+    var sp=ga('special');
+    if(sp.indexOf('upcountry')>=0&&d.suit_upcountry) sc+=10;
+    if(sp.indexOf('intl')>=0&&d.suit_intl) sc+=10;
+    if(sp.indexOf('budget_strict')>=0){if(priceTier<=2) sc+=18; if(d.suit_budget) sc+=10;}
+    if(sp.indexOf('comfort')>=0&&d.suit_comfort) sc+=10;
+
+    // Transport (soft)
+    if(has('transport','win')&&d.has_win) sc+=6;
+    if(has('transport','grab')&&d.has_grab) sc+=6;
+    if(has('transport','shuttle')&&d.has_shuttle) sc+=6;
+
+    results.push({code:d.code,name:d.name,score:sc,eliminated:false,why:[],lim:computeLimitCode(d)});
+  });
+
+  results.sort(function(a,b){return b.score-a.score;});
+
+  // ═══════════════════════════════════════════
+  // PHASE 3 — FALLBACK: ถ้าผ่าน hard filter น้อยเกินไป
+  // ═══════════════════════════════════════════
+  var passed=results.filter(function(r){return !r.eliminated;});
+  if(passed.length<3){
+    // รวบรวม hard constraint ที่ทำให้หอถูกตัดออก
+    var elimReasons={};
+    results.filter(function(r){return r.eliminated;}).forEach(function(r){
+      r.why.forEach(function(w){elimReasons[w]=(elimReasons[w]||0)+1;});
+    });
+    var topReasons=Object.keys(elimReasons).sort(function(a,b){return elimReasons[b]-elimReasons[a];}).slice(0,3);
+    return {passed:passed, fallback:true, topReasons:topReasons, allResults:results};
+  }
+  return {passed:passed, fallback:false, topReasons:[], allResults:results};
+}
+
+function showResult(top, isFallback, topReasons, passedCount){
+  showPg('pg-result');
+  var codes=top.map(function(x){return x.code;});
+  document.getElementById('rCount').textContent=codes.length+' \u0e41\u0e2b\u0e48\u0e07';
+
+  var ccH=codes.length>0
+    ? top.map(function(x,i){return '<div style="display:flex;align-items:center;gap:.4rem"><span style="font-size:.62rem;background:rgba(255,255,255,.22);border-radius:50%;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0">'+(i+1)+'</span><span class="cc-code">'+x.code+'<span style="font-size:.65em;opacity:.65;letter-spacing:1px">‑'+x.lim+'</span></span></div>';}).join('')
+    : '<span style="font-size:.9rem;opacity:.7">ไม่พบหอที่ตรงตามเงื่อนไข</span>';
+  document.getElementById('ccCodes').innerHTML=ccH;
+
+  var pH=codes.length>0
+    ? top.map(function(x,i){var h=x.lim&&x.lim!=='000';var mc=i===0?'#7C3AED':i===1?'#5B21B6':i===2?'#4C1D95':'#6B7280';return '<div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem"><span style="width:22px;height:22px;border-radius:50%;background:'+mc+';color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+(i+1)+'</span><span class="cpill" style="'+(h?'background:#FEF9C3;color:#78350F':'')+'">'+x.code+(h?'<span style="font-size:.78em">‑'+x.lim+'</span>':'')+'</span></div>';}).join('')
+    : '<span style="font-size:.85rem;color:#92400E">โปรดผ่อนเงื่อนไขแล้วทำใหม่</span>';
+  document.getElementById('cPills').innerHTML=pH;
+
+  // ── Dynamic suggestion map ─────────────────────────────────────────────
+  var SUGGEST = {
+    '\u0e2a\u0e31\u0e0d\u0e0d\u0e32\u0e44\u0e21\u0e48\u0e22\u0e37\u0e14\u0e2b\u0e22\u0e38\u0e48\u0e19\u0e1e\u0e2d': {
+      icon:'&#x1F4C5;',
+      label:'\u0e2a\u0e31\u0e0d\u0e0d\u0e32\u0e44\u0e21\u0e48\u0e22\u0e37\u0e14\u0e2b\u0e22\u0e38\u0e48\u0e19\u0e1e\u0e2d',
+      tip:'\u0e2b\u0e2d\u0e43\u0e01\u0e25\u0e49 \u0e21\u0e18. \u0e2a\u0e48\u0e27\u0e19\u0e43\u0e2b\u0e0d\u0e48\u0e01\u0e33\u0e2b\u0e19\u0e14 12 \u0e40\u0e14\u0e37\u0e2d\u0e19 \u0e21\u0e35\u0e40\u0e1e\u0e35\u0e22\u0e07 5 \u0e41\u0e2b\u0e48\u0e07\u0e43\u0e19\u0e1d\u0e32\u0e19\u0e17\u0e35\u0e48\u0e22\u0e37\u0e14\u0e2b\u0e22\u0e38\u0e48\u0e19\u0e01\u0e27\u0e48\u0e32\u0e19\u0e31\u0e49\u0e19',
+      action:'\u0e25\u0e2d\u0e07\u0e40\u0e1b\u0e25\u0e35\u0e48\u0e22\u0e19\u0e04\u0e33\u0e15\u0e2d\u0e1a\u0e40\u0e1b\u0e47\u0e19 <strong>"\u0e2a\u0e31\u0e0d\u0e0d\u0e32 6 \u0e40\u0e14\u0e37\u0e2d\u0e19"</strong> \u0e2b\u0e23\u0e37\u0e2d <strong>"\u0e2a\u0e31\u0e0d\u0e0d\u0e32 12 \u0e40\u0e14\u0e37\u0e2d\u0e19 \u0e01\u0e47\u0e44\u0e14\u0e49"</strong> \u0e41\u0e25\u0e49\u0e27\u0e17\u0e33\u0e43\u0e2b\u0e21\u0e48'
+    },
+    '\u0e23\u0e32\u0e04\u0e32\u0e40\u0e01\u0e34\u0e19\u0e07\u0e1a': {
+      icon:'&#x1F4B0;',
+      label:'\u0e23\u0e32\u0e04\u0e32\u0e40\u0e01\u0e34\u0e19\u0e07\u0e1a',
+      tip:'\u0e23\u0e32\u0e04\u0e32\u0e02\u0e2d\u0e07\u0e2b\u0e2d\u0e44\u0e21\u0e48\u0e15\u0e23\u0e07\u0e01\u0e31\u0e1a\u0e07\u0e1a\u0e17\u0e35\u0e48\u0e19\u0e49\u0e2d\u0e07\u0e15\u0e31\u0e49\u0e07\u0e44\u0e27\u0e49',
+      action:'\u0e25\u0e2d\u0e07<strong>\u0e02\u0e22\u0e31\u0e1a\u0e07\u0e1a\u0e02\u0e36\u0e49\u0e19 1 \u0e0a\u0e48\u0e27\u0e07</strong> \u0e40\u0e0a\u0e48\u0e19 \u0e08\u0e32\u0e01 5,000\u20137,000 \u0e40\u0e1b\u0e47\u0e19 7,000\u201310,000 \u0e1a\u0e32\u0e17 \u0e08\u0e30\u0e40\u0e1b\u0e34\u0e14\u0e15\u0e31\u0e27\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e44\u0e14\u0e49\u0e21\u0e32\u0e01'
+    },
+    '\u0e44\u0e21\u0e48\u0e21\u0e35\u0e2a\u0e23\u0e30': {
+      icon:'&#x1F3CA;',
+      label:'\u0e44\u0e21\u0e48\u0e21\u0e35\u0e2a\u0e23\u0e30',
+      tip:'\u0e21\u0e35\u0e40\u0e1e\u0e35\u0e22\u0e07 18 \u0e08\u0e32\u0e01 51 \u0e2b\u0e2d\u0e17\u0e35\u0e48\u0e21\u0e35\u0e2a\u0e23\u0e30 \u0e41\u0e25\u0e30\u0e2b\u0e25\u0e32\u0e22\u0e41\u0e2b\u0e48\u0e07\u0e44\u0e21\u0e48\u0e22\u0e37\u0e14\u0e2b\u0e22\u0e38\u0e48\u0e19\u0e40\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e2a\u0e31\u0e0d\u0e0d\u0e32\u0e14\u0e49\u0e27\u0e22',
+      action:'\u0e25\u0e2d\u0e07\u0e22\u0e01\u0e40\u0e25\u0e34\u0e01 <strong>"\u0e2a\u0e23\u0e30\u0e27\u0e48\u0e32\u0e22\u0e19\u0e49\u0e33"</strong> \u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e17\u0e35\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e21\u0e35 \u0e2b\u0e23\u0e37\u0e2d\u0e25\u0e2d\u0e07\u0e02\u0e22\u0e31\u0e1a\u0e2a\u0e31\u0e0d\u0e0d\u0e32\u0e40\u0e1b\u0e47\u0e19 12 \u0e40\u0e14\u0e37\u0e2d\u0e19\u0e41\u0e17\u0e19'
+    },
+    '\u0e44\u0e21\u0e48\u0e21\u0e35\u0e1f\u0e34\u0e15\u0e40\u0e19\u0e2a': {
+      icon:'&#x1F3CB;',
+      label:'\u0e44\u0e21\u0e48\u0e21\u0e35\u0e1f\u0e34\u0e15\u0e40\u0e19\u0e2a',
+      tip:'\u0e2b\u0e2d\u0e43\u0e19\u0e0a\u0e38\u0e14\u0e19\u0e35\u0e49\u0e2a\u0e48\u0e27\u0e19\u0e43\u0e2b\u0e0d\u0e48\u0e21\u0e35\u0e1f\u0e34\u0e15\u0e40\u0e19\u0e2a \u0e41\u0e15\u0e48\u0e2b\u0e2d\u0e17\u0e35\u0e48\u0e15\u0e31\u0e14\u0e2d\u0e2d\u0e01\u0e2d\u0e32\u0e08\u0e44\u0e21\u0e48\u0e21\u0e35\u0e40\u0e1e\u0e23\u0e32\u0e30\u0e15\u0e34\u0e14\u0e40\u0e07\u0e37\u0e48\u0e2d\u0e19\u0e44\u0e02\u0e2d\u0e37\u0e48\u0e19\u0e41\u0e17\u0e19',
+      action:'\u0e25\u0e2d\u0e07\u0e22\u0e01\u0e40\u0e25\u0e34\u0e01 <strong>"\u0e1f\u0e34\u0e15\u0e40\u0e19\u0e2a"</strong> \u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e17\u0e35\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e21\u0e35 \u0e2b\u0e23\u0e37\u0e2d\u0e2b\u0e32\u0e1f\u0e34\u0e15\u0e40\u0e19\u0e2a\u0e43\u0e01\u0e25\u0e49\u0e2b\u0e2d\u0e41\u0e17\u0e19\u0e44\u0e14\u0e49'
+    },
+    '\u0e44\u0e21\u0e48\u0e21\u0e35 co-work': {
+      icon:'&#x1F4DA;',
+      label:'\u0e44\u0e21\u0e48\u0e21\u0e35 Co-working',
+      tip:'\u0e2b\u0e2d\u0e2b\u0e25\u0e32\u0e22\u0e41\u0e2b\u0e48\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35\u0e2b\u0e49\u0e2d\u0e07 co-work \u0e41\u0e15\u0e48\u0e04\u0e38\u0e13\u0e20\u0e32\u0e1e\u0e2b\u0e2d\u0e2a\u0e39\u0e07 \u0e2b\u0e23\u0e37\u0e2d\u0e21\u0e35\u0e04\u0e32\u0e40\u0e1f\u0e48\u0e43\u0e01\u0e25\u0e49\u0e40\u0e04\u0e35\u0e22\u0e07\u0e41\u0e17\u0e19',
+      action:'\u0e25\u0e2d\u0e07\u0e22\u0e01\u0e40\u0e25\u0e34\u0e01 <strong>"\u0e2b\u0e49\u0e2d\u0e07 Co-working"</strong> \u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e17\u0e35\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e21\u0e35 \u0e2b\u0e23\u0e37\u0e2d\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e19\u0e31\u0e48\u0e07\u0e41\u0e1f\u0e1e\u0e23\u0e35\u0e40\u0e1e\u0e38\u0e23\u0e32\u0e30 / \u0e15\u0e33\u0e23\u0e32\u0e43\u0e19\u0e21\u0e2b\u0e32\u0e25\u0e31\u0e22\u0e41\u0e17\u0e19\u0e44\u0e14\u0e49'
+    },
+    '\u0e44\u0e21\u0e48\u0e21\u0e35\u0e17\u0e35\u0e48\u0e08\u0e2d\u0e14\u0e23\u0e16': {
+      icon:'&#x1F697;',
+      label:'\u0e44\u0e21\u0e48\u0e21\u0e35\u0e17\u0e35\u0e48\u0e08\u0e2d\u0e14\u0e23\u0e16',
+      tip:'\u0e2b\u0e2d\u0e1a\u0e32\u0e07\u0e41\u0e2b\u0e48\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35\u0e44\u0e27\u0e49\u0e43\u0e19\u0e15\u0e36\u0e01 \u0e41\u0e15\u0e48\u0e21\u0e35\u0e0b\u0e2d\u0e22\u0e2b\u0e23\u0e37\u0e2d\u0e42\u0e0b\u0e19\u0e43\u0e01\u0e25\u0e49\u0e2b\u0e2d\u0e41\u0e17\u0e19',
+      action:'\u0e25\u0e2d\u0e07\u0e22\u0e01\u0e40\u0e25\u0e34\u0e01 <strong>"\u0e17\u0e35\u0e48\u0e08\u0e2d\u0e14\u0e23\u0e16"</strong> \u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e17\u0e35\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e21\u0e35 \u0e2b\u0e25\u0e32\u0e22\u0e2b\u0e2d\u0e2d\u0e19\u0e38\u0e0d\u0e32\u0e15\u0e08\u0e2d\u0e17\u0e35\u0e48\u0e0b\u0e2d\u0e22\u0e43\u0e01\u0e25\u0e49'
+    },
+    '\u0e15\u0e49\u0e2d\u0e07\u0e21\u0e35\u0e23\u0e16': {
+      icon:'&#x1F6F5;',
+      label:'\u0e2b\u0e2d\u0e15\u0e49\u0e2d\u0e07\u0e21\u0e35\u0e23\u0e16\u0e40\u0e02\u0e49\u0e32\u0e16\u0e36\u0e07',
+      tip:'\u0e2b\u0e2d\u0e40\u0e2b\u0e25\u0e48\u0e32\u0e19\u0e35\u0e49\u0e2d\u0e22\u0e39\u0e48\u0e44\u0e01\u0e25\u0e40\u0e01\u0e34\u0e19\u0e44\u0e1b \u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e19\u0e49\u0e2d\u0e07\u0e17\u0e35\u0e48\u0e44\u0e21\u0e48\u0e21\u0e35\u0e23\u0e16',
+      action:'\u0e25\u0e2d\u0e07\u0e40\u0e1b\u0e25\u0e35\u0e48\u0e22\u0e19\u0e23\u0e30\u0e22\u0e30\u0e17\u0e32\u0e07\u0e40\u0e1b\u0e47\u0e19 <strong>"\u0e19\u0e49\u0e2d\u0e22\u0e01\u0e27\u0e48\u0e32 5 \u0e19\u0e32\u0e17\u0e35"</strong> \u0e2b\u0e23\u0e37\u0e2d <strong>"5\u201310 \u0e19\u0e32\u0e17\u0e35"</strong> \u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e2b\u0e25\u0e37\u0e2d\u0e2b\u0e2d\u0e17\u0e35\u0e48\u0e40\u0e14\u0e34\u0e19\u0e44\u0e14\u0e49'
+    },
+    '\u0e44\u0e21\u0e48\u0e2d\u0e19\u0e38\u0e0d\u0e32\u0e15\u0e2a\u0e31\u0e15\u0e27\u0e4c\u0e40\u0e25\u0e35\u0e49\u0e22\u0e07': {
+      icon:'&#x1F431;',
+      label:'\u0e44\u0e21\u0e48\u0e2d\u0e19\u0e38\u0e0d\u0e32\u0e15\u0e2a\u0e31\u0e15\u0e27\u0e4c\u0e40\u0e25\u0e35\u0e49\u0e22\u0e07',
+      tip:'\u0e2b\u0e2d\u0e43\u0e01\u0e25\u0e49 \u0e21\u0e18. \u0e2a\u0e48\u0e27\u0e19\u0e43\u0e2b\u0e0d\u0e48\u0e44\u0e21\u0e48\u0e2d\u0e19\u0e38\u0e0d\u0e32\u0e15\u0e2a\u0e31\u0e15\u0e27\u0e4c\u0e40\u0e25\u0e35\u0e49\u0e22\u0e07 \u0e21\u0e35\u0e40\u0e1e\u0e35\u0e22\u0e07\u0e44\u0e21\u0e48\u0e01\u0e35\u0e48\u0e41\u0e2b\u0e48\u0e07\u0e17\u0e35\u0e48\u0e23\u0e31\u0e1a\u0e44\u0e14\u0e49',
+      action:'\u0e15\u0e34\u0e14\u0e15\u0e48\u0e2d\u0e17\u0e35\u0e21\u0e07\u0e32\u0e19 Property Buddy \u0e42\u0e14\u0e22\u0e15\u0e23\u0e07 \u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e2b\u0e49\u0e1e\u0e35\u0e48\u0e0a\u0e48\u0e27\u0e22\u0e04\u0e49\u0e19\u0e2b\u0e2d\u0e17\u0e35\u0e48\u0e23\u0e31\u0e1a\u0e2a\u0e31\u0e15\u0e27\u0e4c\u0e40\u0e25\u0e35\u0e49\u0e22\u0e07\u0e04\u0e23\u0e31\u0e1a &#x1F43E;'
+    },
+    '\u0e2b\u0e2d\u0e21\u0e35\u0e1b\u0e31\u0e0d\u0e2b\u0e32\u0e41\u0e21\u0e25\u0e07': {
+      icon:'&#x1F41B;',
+      label:'\u0e2b\u0e2d\u0e21\u0e35\u0e1b\u0e31\u0e0d\u0e2b\u0e32\u0e41\u0e21\u0e25\u0e07',
+      tip:'\u0e2b\u0e2d\u0e40\u0e2b\u0e25\u0e48\u0e32\u0e19\u0e35\u0e49\u0e21\u0e35\u0e1b\u0e31\u0e0d\u0e2b\u0e32\u0e41\u0e21\u0e25\u0e07\u0e17\u0e35\u0e48\u0e23\u0e38\u0e48\u0e19\u0e1e\u0e35\u0e48\u0e23\u0e30\u0e1a\u0e38\u0e44\u0e27\u0e49\u0e44\u0e21\u0e48\u0e40\u0e2b\u0e21\u0e32\u0e30\u0e04\u0e19\u0e41\u0e1e\u0e49',
+      action:'\u0e25\u0e2d\u0e07\u0e40\u0e1b\u0e25\u0e35\u0e48\u0e22\u0e19\u0e08\u0e32\u0e01 <strong>"\u0e41\u0e1e\u0e49\u0e21\u0e32\u0e01"</strong> \u0e40\u0e1b\u0e47\u0e19 <strong>"\u0e41\u0e1e\u0e49\u0e19\u0e34\u0e14\u0e2b\u0e19\u0e48\u0e2d\u0e22"</strong> \u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e2b\u0e49\u0e2b\u0e2d\u0e17\u0e35\u0e48\u0e21\u0e35\u0e1b\u0e31\u0e0d\u0e2b\u0e32\u0e19\u0e49\u0e2d\u0e22\u0e22\u0e31\u0e07\u0e1c\u0e48\u0e32\u0e19\u0e44\u0e14\u0e49'
+    },
+    '\u0e2b\u0e49\u0e32\u0e21\u0e17\u0e33\u0e2d\u0e32\u0e2b\u0e32\u0e23': {
+      icon:'&#x1F373;',
+      label:'\u0e2b\u0e49\u0e32\u0e21\u0e17\u0e33\u0e2d\u0e32\u0e2b\u0e32\u0e23',
+      tip:'\u0e2b\u0e2d\u0e43\u0e01\u0e25\u0e49 \u0e21\u0e18. \u0e2a\u0e48\u0e27\u0e19\u0e43\u0e2b\u0e0d\u0e48\u0e44\u0e21\u0e48\u0e21\u0e35\u0e04\u0e23\u0e31\u0e27\u0e2a\u0e48\u0e27\u0e19\u0e15\u0e31\u0e27 \u0e41\u0e15\u0e48\u0e21\u0e35\u0e0b\u0e39\u0e1b\u0e40\u0e17\u0e28\u0e41\u0e25\u0e30\u0e2d\u0e32\u0e2b\u0e32\u0e23\u0e40\u0e22\u0e2d\u0e30\u0e43\u0e01\u0e25\u0e49\u0e2b\u0e2d',
+      action:'\u0e25\u0e2d\u0e07\u0e40\u0e1b\u0e25\u0e35\u0e48\u0e22\u0e19\u0e08\u0e32\u0e01 <strong>"\u0e0a\u0e2d\u0e1a\u0e17\u0e33\u0e17\u0e38\u0e01\u0e27\u0e31\u0e19"</strong> \u0e40\u0e1b\u0e47\u0e19 <strong>"\u0e17\u0e33\u0e1a\u0e49\u0e32\u0e07\u0e04\u0e23\u0e31\u0e49\u0e07"</strong> \u0e40\u0e1e\u0e23\u0e32\u0e30\u0e2b\u0e2d\u0e2a\u0e48\u0e27\u0e19\u0e43\u0e2b\u0e0d\u0e48\u0e44\u0e21\u0e48\u0e21\u0e35\u0e04\u0e23\u0e31\u0e27'
+    },
+    '\u0e44\u0e21\u0e48\u0e2d\u0e19\u0e38\u0e0d\u0e32\u0e15\u0e04\u0e39\u0e48\u0e23\u0e31\u0e01': {
+      icon:'&#x1F491;',
+      label:'\u0e44\u0e21\u0e48\u0e2d\u0e19\u0e38\u0e0d\u0e32\u0e15\u0e04\u0e39\u0e48\u0e23\u0e31\u0e01',
+      tip:'\u0e2b\u0e2d\u0e40\u0e2b\u0e25\u0e48\u0e32\u0e19\u0e35\u0e49\u0e44\u0e21\u0e48\u0e2d\u0e19\u0e38\u0e0d\u0e32\u0e15\u0e43\u0e2b\u0e49\u0e15\u0e48\u0e32\u0e07\u0e40\u0e1e\u0e28\u0e2d\u0e22\u0e39\u0e48\u0e23\u0e48\u0e27\u0e21\u0e01\u0e31\u0e19',
+      action:'\u0e15\u0e34\u0e14\u0e15\u0e48\u0e2d\u0e17\u0e35\u0e21\u0e07\u0e32\u0e19 Property Buddy \u0e42\u0e14\u0e22\u0e15\u0e23\u0e07 \u0e1e\u0e35\u0e48\u0e08\u0e30\u0e0a\u0e48\u0e27\u0e22\u0e2b\u0e32\u0e2b\u0e2d\u0e17\u0e35\u0e48\u0e23\u0e31\u0e1a\u0e04\u0e39\u0e48\u0e23\u0e31\u0e01\u0e43\u0e2b\u0e49\u0e42\u0e14\u0e22\u0e40\u0e09\u0e1e\u0e32\u0e30\u0e04\u0e48\u0e30 &#x1F49C;'
+    },
+    '\u0e44\u0e21\u0e48\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e2b\u0e0d\u0e34\u0e07': {
+      icon:'&#x1F6E1;',
+      label:'\u0e44\u0e21\u0e48\u0e40\u0e2b\u0e21\u0e32\u0e30\u0e2b\u0e0d\u0e34\u0e07\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22\u0e2a\u0e39\u0e07',
+      tip:'\u0e2b\u0e2d\u0e40\u0e2b\u0e25\u0e48\u0e32\u0e19\u0e35\u0e49\u0e23\u0e38\u0e48\u0e19\u0e1e\u0e35\u0e48\u0e23\u0e30\u0e1a\u0e38\u0e27\u0e48\u0e32\u0e44\u0e21\u0e48\u0e40\u0e2b\u0e21\u0e32\u0e30\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e2b\u0e0d\u0e34\u0e07\u0e17\u0e35\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e04\u0e27\u0e32\u0e21\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22\u0e2a\u0e39\u0e07',
+      action:'\u0e25\u0e2d\u0e07\u0e25\u0e1a <strong>"\u0e19\u0e31\u0e01\u0e28\u0e36\u0e01\u0e29\u0e32\u0e2b\u0e0d\u0e34\u0e07\u0e17\u0e35\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e04\u0e27\u0e32\u0e21\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22\u0e2a\u0e39\u0e07"</strong> \u0e2d\u0e2d\u0e01 \u0e41\u0e25\u0e49\u0e27\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e1b\u0e23\u0e30\u0e40\u0e14\u0e47\u0e19\u0e04\u0e27\u0e32\u0e21\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22\u0e2d\u0e37\u0e48\u0e19 \u0e40\u0e0a\u0e48\u0e19 keycard + \u0e23\u0e1b\u0e20. 24 \u0e0a\u0e21. \u0e41\u0e17\u0e19'
+    }
+  };
+
+  var msg='';
+  if(isFallback || codes.length===0){
+    // หาเหตุผลอันดับ 1 ที่ตัดหอออกมากที่สุด
+    var top1 = topReasons[0]||'';
+    var top2 = topReasons[1]||'';
+    var s1 = SUGGEST[top1];
+    var s2 = SUGGEST[top2];
+
+    var reasonHTML = topReasons.slice(0,2).map(function(r){
+      var s=SUGGEST[r];
+      return s ? ('<span style="display:inline-block;background:#FEE2E2;color:#991B1B;border-radius:6px;padding:2px 8px;font-size:.8rem;margin:2px 2px">'+(s.icon||'')+'&nbsp;'+s.label+'</span>') : '';
+    }).join(' ');
+
+    // Dynamic suggestion จากเหตุผลอันดับ 1
+    var actionLine = s1
+      ? ('<br><br><div style="background:#FFFBEA;border-left:3px solid #F5C842;padding:.7rem 1rem;border-radius:0 8px 8px 0;font-size:.85rem;color:#78350F;line-height:1.6;">'
+        +'<strong>&#x1F4A1; \u0e1e\u0e35\u0e48\u0e41\u0e19\u0e30\u0e19\u0e33\u0e40\u0e25\u0e22:</strong><br>'
+        +s1.tip+'<br>'
+        +'&#x27A1; '+s1.action
+        +(s2 ? ('<br><br><span style="font-size:.78rem;opacity:.8">\u0e2b\u0e23\u0e37\u0e2d\u0e2d\u0e35\u0e01\u0e40\u0e07\u0e37\u0e48\u0e2d\u0e19\u0e44\u0e02: '+s2.tip+'<br>&#x27A1; '+s2.action+'</span>') : '')
+        +'</div>')
+      : '<br><br>\u0e25\u0e2d\u0e07\u0e25\u0e14\u0e40\u0e07\u0e37\u0e48\u0e2d\u0e19\u0e44\u0e02\u0e2a\u0e31\u0e01 1 \u0e02\u0e49\u0e2d \u0e41\u0e25\u0e49\u0e27\u0e17\u0e33\u0e43\u0e2b\u0e21\u0e48\u0e19\u0e30\u0e04\u0e30 &#x1F64F;';
+
+    msg = '<strong style="color:#B91C1C">&#x26A0; \u0e40\u0e07\u0e37\u0e48\u0e2d\u0e19\u0e44\u0e02\u0e40\u0e02\u0e49\u0e21\u0e40\u0e01\u0e34\u0e19\u0e44\u0e1b</strong><br>'
+        + '\u0e2b\u0e2d\u0e17\u0e35\u0e48\u0e1c\u0e48\u0e32\u0e19\u0e40\u0e07\u0e37\u0e48\u0e2d\u0e19\u0e44\u0e02\u0e08\u0e33\u0e40\u0e1b\u0e47\u0e19 (Hard Filter) \u0e21\u0e35\u0e40\u0e1e\u0e35\u0e22\u0e07 <strong>'+passedCount+' \u0e41\u0e2b\u0e48\u0e07</strong> \u0e08\u0e32\u0e01 51 \u0e2b\u0e2d\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14<br><br>'
+        + '\u0e40\u0e07\u0e37\u0e48\u0e2d\u0e19\u0e44\u0e02\u0e17\u0e35\u0e48\u0e15\u0e31\u0e14\u0e2b\u0e2d\u0e2d\u0e2d\u0e01\u0e21\u0e32\u0e01\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14: '+reasonHTML
+        + actionLine;
+  } else {
+    msg = '<strong>\u0e1e\u0e35\u0e48\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e21\u0e32\u0e43\u0e2b\u0e49\u0e41\u0e25\u0e49\u0e27 &#x1F49C;</strong><br>'
+        + '\u0e1c\u0e48\u0e32\u0e19\u0e17\u0e38\u0e01\u0e40\u0e07\u0e37\u0e48\u0e2d\u0e19\u0e44\u0e02\u0e08\u0e33\u0e40\u0e1b\u0e47\u0e19 \u0e41\u0e25\u0e49\u0e27\u0e40\u0e23\u0e35\u0e22\u0e07\u0e15\u0e32\u0e21 Lifestyle \u0e44\u0e14\u0e49 <strong>'+codes.length+' \u0e41\u0e2b\u0e48\u0e07</strong> \u0e17\u0e35\u0e48\u0e15\u0e23\u0e07\u0e01\u0e31\u0e1a\u0e19\u0e49\u0e2d\u0e07\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14 &#x1F3AF;<br><br>'
+        + '\u0e2a\u0e48\u0e07\u0e23\u0e2b\u0e31\u0e2a <strong>'+codes.join(', ')+'</strong> \u0e43\u0e2b\u0e49\u0e17\u0e35\u0e21\u0e07\u0e32\u0e19 Property Buddy \u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e23\u0e31\u0e1a\u0e04\u0e33\u0e1b\u0e23\u0e36\u0e01\u0e29\u0e32\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e40\u0e15\u0e34\u0e21\u0e19\u0e30 &#x1F4F1;';
+  }
+  document.getElementById('buddyMsg').innerHTML=msg;
+}
+
+document.getElementById('btnStart').addEventListener('click',function(){showPg('pg-quiz');renderStep();});
+document.getElementById('btnBack').addEventListener('click',function(){if(STEP>0){STEP--;renderStep();}});
+document.getElementById('btnNext').addEventListener('click',function(){
+  if(!allDone()) return;
+  if(STEP<STEPS.length-1){STEP++;renderStep();}
+  else{
+    var res=score();
+    var n=Math.max(5,Math.ceil((res.passed.length||res.allResults.length)*0.1));
+    showResult(res.passed.slice(0,n), res.fallback, res.topReasons, res.passed.length);
+  }
+});
+document.getElementById('btnEdit').addEventListener('click',function(){STEP=0;showPg('pg-quiz');renderStep();});
+document.getElementById('btnRetake').addEventListener('click',function(){ANS={};STEP=0;showPg('pg-intro');});
+
+document.getElementById('btnCopy').addEventListener('click',function(){
+  var codes=Array.from(document.querySelectorAll('.cpill')).map(function(p){return p.textContent;});
+  var txt='\u0e23\u0e2b\u0e31\u0e2a\u0e2b\u0e2d\u0e1e\u0e31\u0e01 Property Buddy: '+codes.join(', ');
+  var ok=document.getElementById('copyOk');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ok.textContent='&#x2705; \u0e04\u0e31\u0e14\u0e25\u0e2d\u0e01\u0e41\u0e25\u0e49\u0e27!';setTimeout(function(){ok.textContent='';},2500);});
+  } else {
+    var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    ok.textContent='&#x2705; \u0e04\u0e31\u0e14\u0e25\u0e2d\u0e01\u0e41\u0e25\u0e49\u0e27!';setTimeout(function(){ok.textContent='';},2500);
+  }
+});
+
+document.getElementById('btnSave').addEventListener('click',function(){
+  var codes=Array.from(document.querySelectorAll('.cpill')).map(function(p){return p.textContent;});
+  var cv=document.getElementById('cvs'),W=520,H=260;
+  cv.width=W*2;cv.height=H*2;
+  var ctx=cv.getContext('2d');ctx.scale(2,2);
+  var g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1E1B4B');g.addColorStop(1,'#4C1D95');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.font='bold 11px Arial';ctx.fillStyle='rgba(255,255,255,0.5)';ctx.textAlign='center';ctx.fillText('PROPERTY BUDDY',W/2,34);
+  ctx.font='bold 15px Arial';ctx.fillStyle='#F5C842';ctx.fillText('\u0e23\u0e2b\u0e31\u0e2a\u0e2b\u0e2d\u0e1e\u0e31\u0e01\u0e17\u0e35\u0e48\u0e15\u0e23\u0e07\u0e01\u0e31\u0e1a\u0e44\u0e25\u0e1f\u0e4c\u0e2a\u0e44\u0e15\u0e25\u0e4c\u0e19\u0e49\u0e2d\u0e07',W/2,58);
+  var pw=68,ph=42,gap=10,tw=codes.length*(pw+gap)-gap,sx=(W-tw)/2;
+  codes.forEach(function(c,i){
+    var px=sx+i*(pw+gap),py=78;
+    ctx.fillStyle='#F5C842';
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(px,py,pw,ph,6); else ctx.rect(px,py,pw,ph);
+    ctx.fill();
+    ctx.font='bold 20px monospace';ctx.fillStyle='#1E1B4B';ctx.fillText(c,px+pw/2,py+ph/2+7);
+  });
+  ctx.font='11px Arial';ctx.fillStyle='rgba(255,255,255,0.5)';
+  ctx.fillText('\u0e2a\u0e48\u0e07\u0e23\u0e2b\u0e31\u0e2a\u0e43\u0e2b\u0e49\u0e17\u0e35\u0e21\u0e07\u0e32\u0e19 Property Buddy \u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e23\u0e31\u0e1a\u0e04\u0e33\u0e1b\u0e23\u0e36\u0e01\u0e29\u0e32\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e40\u0e15\u0e34\u0e21',W/2,175);
+  var a=document.createElement('a');a.download='PropertyBuddy.png';a.href=cv.toDataURL();a.click();
+});
+
+</script>
+</body>
+</html>
